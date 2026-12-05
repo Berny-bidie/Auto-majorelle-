@@ -9,6 +9,8 @@ function formatDh(value: number) {
   return `${Math.round(value).toLocaleString("fr-MA")} DH`;
 }
 
+const referencePartners = ["Bank Al Yousr", "SOFAC", "Wafasalaf", "Salafin", "Maghrebail", "Vivalis Salaf"];
+
 export default function FinancePage() {
   const settings = trpc.automajorel.site.settings.useQuery();
   const partners = trpc.automajorel.site.financingPartners.useQuery();
@@ -26,6 +28,19 @@ export default function FinancePage() {
     partner.maxTermMonths !== null &&
     partner.minTermMonths <= partner.maxTermMonths,
   ) ?? null;
+  const partnerCards = partners.data?.length
+    ? partners.data.map((partner) => ({ ...partner, isReference: false }))
+    : referencePartners.map((name, index) => ({
+        id: `reference-${index}`,
+        name,
+        logoUrl: null,
+        description: "Organisme financier référencé pour l’étude de votre projet.",
+        termsSummary: null,
+        annualRate: null,
+        minTermMonths: null,
+        maxTermMonths: null,
+        isReference: true,
+      }));
 
   // Les valeurs de la maquette sont utilisables pour essayer le calculateur,
   // mais ne sont jamais présentées comme une offre ou un barème Auto Majorelle.
@@ -134,7 +149,7 @@ export default function FinancePage() {
         </div></Reveal>
       </div>
 
-      <Reveal><div className="finance-confirmed-panel"><div><span className="eyebrow">PARTENAIRES ET CONDITIONS</span><h2>Ce qui est réellement publié</h2></div>{configLoading ? <div className="finance-panel-state"><span className="skeleton skeleton-line" /><span className="skeleton skeleton-line short" /></div> : configError ? <div className="finance-panel-state finance-panel-error"><p>Impossible de charger les partenaires confirmés.</p><button className="button button-dark" type="button" onClick={() => { void partners.refetch(); void settings.refetch(); }}>Réessayer</button></div> : partners.data?.length ? <div className="partner-detail-grid">{partners.data.map((partner) => <article className="partner-detail-card" key={partner.id}>{partner.logoUrl ? <img src={partner.logoUrl} alt={partner.name} loading="lazy" /> : <div className="partner-mark"><ShieldCheck size={18} /></div>}<div><h3>{partner.name}</h3><span className="partner-state"><CheckCircle2 size={13} /> Confirmé et publié</span><p>{partner.description || partner.termsSummary || "Les conditions doivent être vérifiées pour le dossier concerné."}</p>{partner.annualRate !== null && partner.minTermMonths !== null && partner.maxTermMonths !== null && <small>Taux publié : {partner.annualRate}% · durée : {partner.minTermMonths}–{partner.maxTermMonths} mois</small>}</div></article>)}</div> : <div className="finance-empty-state"><div className="partner-mark"><FileText size={18} /></div><div><h3>Aucun partenaire financier confirmé</h3><p>Cette page ne présente aucun logo ni condition commerciale tant qu’un partenaire n’est pas confirmé et publié dans l’administration. Demandez une étude pour connaître les possibilités actuelles.</p></div></div>}</div></Reveal>
+      <Reveal><div className="finance-confirmed-panel"><div><span className="eyebrow">PARTENAIRES FINANCIERS</span><h2>Des organismes pour étudier votre financement</h2><p className="partner-disclaimer">Les conditions et l’acceptation dépendent de chaque organisme et de votre dossier. L’équipe peut vous orienter vers la solution adaptée.</p></div>{configLoading ? <div className="finance-panel-state"><span className="skeleton skeleton-line" /><span className="skeleton skeleton-line short" /></div> : configError ? <div className="finance-panel-state finance-panel-error"><p>Impossible de charger les partenaires financiers.</p><button className="button button-dark" type="button" onClick={() => { void partners.refetch(); void settings.refetch(); }}>Réessayer</button></div> : <div className="partner-detail-grid">{partnerCards.map((partner) => <article className="partner-detail-card" key={partner.id}>{partner.logoUrl ? <img src={partner.logoUrl} alt={partner.name} loading="lazy" /> : <div className="partner-mark"><ShieldCheck size={18} /></div>}<div><h3>{partner.name}</h3><span className="partner-state"><CheckCircle2 size={13} /> {partner.isReference ? "Organisme référencé" : "Confirmé et publié"}</span><p>{partner.description || partner.termsSummary || "Les conditions sont à consulter pour le dossier concerné."}</p>{partner.annualRate !== null && partner.minTermMonths !== null && partner.maxTermMonths !== null && <small>Taux publié : {partner.annualRate}% · durée : {partner.minTermMonths}–{partner.maxTermMonths} mois</small>}</div></article>)}</div>}</div></Reveal>
     </div></section>
 
     <section className="section section-surface"><div className="container"><Reveal><div className="section-heading"><span className="eyebrow">COMMENT ÇA MARCHE</span><h2>Les étapes d’une étude sérieuse.</h2><p>Préparez les informations utiles, puis laissez l’organisme concerné confirmer les conditions applicables à votre dossier.</p></div></Reveal><div className="finance-steps"><Reveal delay={40}><article><span>01</span><h3>Choisir un véhicule</h3><p>Partez d’un prix et d’une disponibilité publiés, à confirmer avec l’équipe avant votre visite.</p></article></Reveal><Reveal delay={100}><article><span>02</span><h3>Décrire votre projet</h3><p>Indiquez votre budget, votre apport envisagé et la durée que vous souhaitez étudier.</p></article></Reveal><Reveal delay={160}><article><span>03</span><h3>Vérifier l’offre</h3><p>Demandez le coût total, les frais, l’assurance, les documents et les critères d’acceptation par écrit.</p></article></Reveal></div><div className="two-col finance-bottom"><div className="prose"><h2>Avant d’envoyer vos documents</h2><p>Les justificatifs dépendent de l’organisme et de votre situation. N’envoyez des documents personnels qu’après avoir reçu les consignes du canal concerné et vérifié l’identité de votre interlocuteur.</p><ul className="check-list"><li><CheckCircle2 size={16} /> Prix, apport et montant réellement financé</li><li><CheckCircle2 size={16} /> Durée, nombre d’échéances et coût total</li><li><CheckCircle2 size={16} /> Frais, assurance et conditions de remboursement</li></ul></div><aside className="info-card info-card-accent"><HelpCircle size={20} /><h3>Une question avant de simuler ?</h3><p>Consultez les véhicules publiés ou échangez directement avec l’équipe à Marrakech.</p><div className="finance-cta-stack"><Link className="button button-dark" href="/vehicules">Voir les véhicules</Link><Link className="text-link" href="/contact">Nous contacter <ArrowRight size={14} /></Link></div></aside></div></div></section>

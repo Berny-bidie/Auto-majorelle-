@@ -25,10 +25,20 @@ export function useAuth() {
   }, [utils.auth.me]);
 
   const login = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) throw new Error("Connexion impossible. Vérifiez vos identifiants ou contactez l’administrateur du projet.");
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    if (error) {
+      if (error.message.toLowerCase().includes("invalid login credentials")) {
+        throw new Error("Supabase refuse ces identifiants pour le projet automajorelle. Vérifiez l’adresse e-mail utilisée ou réinitialisez le mot de passe ci-dessous.");
+      }
+      throw new Error(`Connexion impossible : ${error.message}`);
+    }
     await utils.auth.me.invalidate();
   }, [utils.auth.me]);
+
+  const resetPassword = useCallback(async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/admin` });
+    if (error) throw new Error(`La réinitialisation n’a pas pu être envoyée : ${error.message}`);
+  }, []);
 
   const logout = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
@@ -47,8 +57,9 @@ export function useAuth() {
       isAuthenticated: Boolean(session),
       isAdmin: user?.role === "admin" || user?.role === "editor",
       login,
+      resetPassword,
       logout,
       refresh: () => meQuery.refetch(),
     };
-  }, [session, sessionLoading, meQuery.data, meQuery.error, meQuery.isLoading, meQuery.refetch, login, logout]);
+  }, [session, sessionLoading, meQuery.data, meQuery.error, meQuery.isLoading, meQuery.refetch, login, logout, resetPassword]);
 }

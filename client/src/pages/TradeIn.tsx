@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Camera, Check, Info } from "lucide-react";
+import { Camera, Check } from "lucide-react";
 import PageMeta from "@/components/site/PageMeta";
 import { Notice, PageIntro } from "@/components/site/Shared";
 import { trpc } from "@/lib/trpc";
@@ -62,10 +62,10 @@ export default function TradeInPage() {
   };
 
   return <>
-    <PageMeta title="Reprise voiture à Marrakech — automajorelle" description="Proposez votre véhicule à automajorelle à Marrakech. Transmettez ses caractéristiques et des photos afin que l’équipe étudie votre demande de reprise." />
-    <PageIntro eyebrow="REPRISE & RACHAT" title="Parlez-nous de votre véhicule." intro="Transmettez les informations utiles et des photos. Notre équipe étudiera votre demande et vous contactera; aucune valeur automatique n’est annoncée." image="/assets/showroom/showroom-range-rover-rear.jpg" imagePosition="center 56%" />
+    <PageMeta title="Reprise voiture à Marrakech — automajorelle" description="Proposez votre véhicule à automajorelle à Marrakech. Transmettez ses caractéristiques et des photos afin que l’équipe vous accompagne dans votre projet de reprise." />
+    <PageIntro eyebrow="REPRISE & RACHAT" title="Parlez-nous de votre véhicule." intro="Transmettez les informations utiles et des photos pour commencer votre étude avec l’équipe automajorelle." image="/assets/showroom/showroom-range-rover-rear.jpg" imagePosition="center 56%" />
     <section className="page-content"><div className="container two-col">
-      <div className="prose"><h2>Comment ça se passe ?</h2><ol><li>Vous partagez les caractéristiques et l’état général du véhicule.</li><li>Vous pouvez joindre jusqu’à cinq photos.</li><li>La demande est enregistrée dans l’espace privé automajorelle.</li><li>L’équipe vous recontacte pour préciser les prochaines étapes et les documents utiles.</li></ol><div className="notice notice-info"><Info size={16} />Ce formulaire ne produit pas d’estimation automatique ni d’engagement d’achat. Aucune durée ni valeur n’est promise; toute proposition dépend de l’examen du véhicule et d’un échange avec l’équipe.</div><ul className="check-list"><li><Check size={16} /> Marque, modèle, année et kilométrage</li><li><Check size={16} /> Motorisation et état général</li><li><Check size={16} /> Photos éventuelles de l’extérieur et de l’habitacle</li></ul><img src="/assets/showroom/showroom-range-rover-rear.jpg" alt="Véhicule dans le showroom automajorelle" loading="lazy" style={{ width: "100%", maxHeight: 300, objectFit: "cover", marginTop: 28 }} /></div>
+      <div className="prose"><h2>Comment ça se passe ?</h2><ol><li>Vous partagez les caractéristiques et l’état général du véhicule.</li><li>Vous pouvez joindre jusqu’à cinq photos.</li><li>La demande est enregistrée dans l’espace privé automajorelle.</li><li>L’équipe vous recontacte pour préciser les prochaines étapes et les documents utiles.</li></ol><ul className="check-list"><li><Check size={16} /> Marque, modèle, année et kilométrage</li><li><Check size={16} /> Motorisation et état général</li><li><Check size={16} /> Photos éventuelles de l’extérieur et de l’habitacle</li></ul><img src="/assets/showroom/showroom-range-rover-rear.jpg" alt="Véhicule dans le showroom automajorelle" loading="lazy" style={{ width: "100%", maxHeight: 300, objectFit: "cover", marginTop: 28 }} /></div>
       <div className="form-card"><h2>Demander une étude de reprise</h2><p>Les renseignements demandés permettent à l’équipe de traiter votre demande.</p>
         {sent && <Notice kind="success">Votre demande de reprise est enregistrée. Les photos éventuelles ont été déposées dans le stockage privé du projet.</Notice>}{error && <Notice kind="error">{error}</Notice>}
         <form onSubmit={submit}><div className="form-grid">
