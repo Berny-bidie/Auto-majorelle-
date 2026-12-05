@@ -1,0 +1,35 @@
+export const servicePageContent = {
+  headings: {
+    qualityEyebrow: "QUALITÉ & TRANQUILLITÉ D’ESPRIT",
+    qualityTitle: "Les informations importantes avant de décider.",
+    qualityIntro: "Chaque prestation dépend du véhicule, de votre situation et des éléments effectivement confirmés par l’équipe.",
+    processEyebrow: "COMMENT ÇA MARCHE",
+    processTitle: "Votre achat en quatre étapes.",
+    processIntro: "Un parcours simple pour passer d’une première recherche à un échange clair avec le showroom.",
+    faqEyebrow: "FAQ",
+    faqTitle: "Questions fréquentes.",
+    faqIntro: "Les réponses générales ne remplacent pas les conditions écrites propres à votre véhicule ou à votre dossier.",
+  },
+  quality: [
+    { value: "Selon le véhicule", title: "Garantie expliquée", text: "Les conditions de garantie, les organes couverts et la durée sont confirmés par écrit pour l’annonce concernée." },
+    { value: "Avant publication", title: "Contrôles documentés", text: "Demandez les contrôles réalisés, les documents disponibles et les informations utiles avant votre décision." },
+    { value: "6 j/7", title: "Un interlocuteur direct", text: "L’équipe est joignable du lundi au samedi par téléphone, WhatsApp ou au showroom." },
+    { value: "À votre charge minimale", title: "Démarches expliquées", text: "Les étapes administratives, l’assurance et la mutation sont clarifiées avec vous avant la remise du véhicule." },
+    { value: "Selon destination", title: "Livraison à étudier", text: "Une livraison dans une autre ville peut être étudiée avec l’équipe. Le coût et les délais doivent être confirmés." },
+    { value: "Données vérifiées", title: "Avis et réputation", text: "Les avis affichés sur le site restent séparés des promesses commerciales et doivent être consultés dans leur source." },
+  ],
+  steps: [
+    { number: "01", title: "Choisissez", text: "Parcourez le stock publié ou visitez le showroom. L’équipe vous aide à comparer les informations du véhicule." },
+    { number: "02", title: "Financez", text: "Utilisez le simulateur indicatif ou demandez une étude. Les conditions finales appartiennent à l’organisme financeur." },
+    { number: "03", title: "Reprenez", text: "Présentez votre véhicule avec ses caractéristiques et ses photos. Une proposition éventuelle dépend de son examen." },
+    { number: "04", title: "Profitez", text: "Avant la remise des clés, vérifiez les documents, l’état, les conditions convenues et les coordonnées après-vente." },
+  ],
+  faq: [
+    { question: "Quelle garantie proposez-vous sur les véhicules ?", answer: "La garantie n’est pas identique pour tous les véhicules. Demandez la durée, les organes couverts, les exclusions et les modalités écrites de l’annonce concernée." },
+    { question: "Puis-je financer sans apport initial ?", answer: "Cela dépend de l’organisme, du véhicule et de votre dossier. L’équipe peut transmettre votre demande, mais seul l’organisme confirme l’acceptation et les conditions." },
+    { question: "Vous reprenez les véhicules en mauvais état ?", answer: "Vous pouvez transmettre les caractéristiques, les défauts connus et des photos. L’équipe étudiera la demande; aucune reprise ni valeur n’est garantie avant examen." },
+    { question: "Livrez-vous dans tout le Maroc ?", answer: "Une livraison peut être étudiée selon la ville, le véhicule et les conditions convenues. Demandez le coût, le délai et la responsabilité du transport avant de décider." },
+    { question: "Quels documents faut-il pour acheter un véhicule ?", answer: "Les pièces dépendent du type d’achat et de l’organisme éventuel. L’équipe vous indiquera les documents réellement nécessaires pour votre dossier." },
+    { question: "Combien de temps dure le processus d’achat ?", answer: "Le délai dépend de la disponibilité du véhicule, de la vérification des documents, du mode de paiement et, le cas échéant, de l’étude de financement." },
+  ],
+} as const;

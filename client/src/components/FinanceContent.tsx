@@ -27,6 +27,11 @@ export default function FinancePage() {
     partner.minTermMonths <= partner.maxTermMonths,
   ) ?? null;
 
+  // Les valeurs de la maquette sont utilisables pour essayer le calculateur,
+  // mais ne sont jamais présentées comme une offre ou un barème Auto Majorelle.
+  const demoRate = 7;
+  const demoTerms = [12, 24, 36, 48, 60, 72];
+
   const terms = useMemo(() => {
     if (!confirmedPartner?.minTermMonths || !confirmedPartner.maxTermMonths) return [];
     const commonTerms = [12, 24, 36, 48, 60, 72, 84, 96, 108, 120];
@@ -37,6 +42,9 @@ export default function FinancePage() {
     ])].sort((a, b) => a - b);
   }, [confirmedPartner]);
 
+  const simulationRate = confirmedPartner?.annualRate ?? demoRate;
+  const simulationTerms = confirmedPartner ? terms : demoTerms;
+
   useEffect(() => {
     if (terms.length && !terms.includes(months)) setMonths(terms[0]!);
   }, [terms, months]);
@@ -45,14 +53,14 @@ export default function FinancePage() {
   const downIsValid = Number.isFinite(down) && down >= 0 && down <= price;
   const configLoading = settings.isLoading || partners.isLoading;
   const configError = settings.error || partners.error;
-  const calculatorReady = Boolean(confirmedPartner && terms.includes(months) && priceIsValid && downIsValid);
+  const calculatorReady = Boolean(simulationTerms.includes(months) && priceIsValid && downIsValid);
   const monthly = useMemo(() => {
-    if (!calculatorReady || confirmedPartner?.annualRate === null || confirmedPartner?.annualRate === undefined) return null;
+    if (!calculatorReady) return null;
     const principal = price - down;
-    const monthlyRate = confirmedPartner.annualRate / 1200;
+    const monthlyRate = simulationRate / 1200;
     if (principal <= 0) return 0;
     return monthlyRate === 0 ? principal / months : principal * monthlyRate / (1 - Math.pow(1 + monthlyRate, -months));
-  }, [calculatorReady, confirmedPartner, down, months, price]);
+  }, [calculatorReady, down, months, price, simulationRate]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -103,22 +111,22 @@ export default function FinancePage() {
       <div className="finance-main-grid">
         <Reveal><div className="calculator calculator-improved">
           <div className="calculator-heading"><span className="eyebrow eyebrow-light">SIMULATION INDICATIVE</span><span className="calculator-pulse" aria-hidden="true" /></div>
-          <h2>{confirmedPartner ? `Estimer avec ${confirmedPartner.name}` : "Aucun barème complet disponible"}</h2>
-          <p>{confirmedPartner ? "Les paramètres ci-dessous viennent d’un partenaire confirmé et restent indicatifs. Ils ne remplacent pas une proposition écrite." : "Le calcul de mensualité est volontairement désactivé tant qu’un même partenaire n’a pas publié un taux et une plage de durées confirmés."}</p>
+          <h2>{confirmedPartner ? `Estimer avec ${confirmedPartner.name}` : "Simulateur de crédit"}</h2>
+          <p>{confirmedPartner ? "Les paramètres ci-dessous viennent d’un partenaire confirmé et restent indicatifs. Ils ne remplacent pas une proposition écrite." : "La maquette fournit un scénario de calcul à 7 % sur 12 à 72 mois. Il permet de comprendre le mécanisme, mais le taux et les conditions doivent être confirmés avant toute décision."}</p>
           <div className="form-grid">
             <div className="field"><label htmlFor="calc-price">Prix du véhicule (DH)</label><input id="calc-price" type="number" min="1" step="1000" value={price} onChange={(event) => setPrice(Number(event.target.value))} /></div>
             <div className="field"><label htmlFor="calc-down">Apport envisagé (DH)</label><input id="calc-down" type="number" min="0" step="1000" value={down} onChange={(event) => setDown(Number(event.target.value))} /></div>
-            <div className="field"><label htmlFor="calc-months">Durée publiée (mois)</label><select id="calc-months" value={terms.includes(months) ? months : ""} disabled={!terms.length} onChange={(event) => setMonths(Number(event.target.value))}>{terms.length ? terms.map((value) => <option key={value} value={value}>{value} mois</option>) : <option value="">À confirmer</option>}</select></div>
-            <div className="field"><label htmlFor="calc-rate">Taux annuel publié</label><input id="calc-rate" readOnly aria-readonly="true" value={confirmedPartner?.annualRate === null || !confirmedPartner ? "À confirmer" : `${confirmedPartner.annualRate}%`} /></div>
+            <div className="field"><label htmlFor="calc-months">Durée du crédit (mois)</label><select id="calc-months" value={simulationTerms.includes(months) ? months : ""} onChange={(event) => setMonths(Number(event.target.value))}>{simulationTerms.map((value) => <option key={value} value={value}>{value} mois</option>)}</select></div>
+            <div className="field"><label htmlFor="calc-rate">Taux annuel indicatif</label><input id="calc-rate" readOnly aria-readonly="true" value={`${simulationRate}%${confirmedPartner ? "" : " · démo"}`} /></div>
           </div>
           {!priceIsValid && <div className="notice notice-error">Saisissez un prix supérieur à 0 DH.</div>}
           {priceIsValid && !downIsValid && <div className="notice notice-error">L’apport doit être compris entre 0 et le prix du véhicule.</div>}
           <div className={`calculator-output ${monthly === null ? "calculator-output-muted" : "calculator-output-ready"}`}>
             <small>{monthly === null ? "RÉSULTAT" : "MENSUALITÉ INDICATIVE"}</small>
             <strong>{monthly === null ? "À confirmer" : `${monthly.toLocaleString("fr-MA", { maximumFractionDigits: 0 })} DH / mois`}</strong>
-            <span>{monthly === null ? "Aucune mensualité n’est calculée sans taux et durée confirmés par un même partenaire." : `Montant financé indicatif : ${formatDh(price - down)} · hors frais, assurance et critères d’acceptation.`}</span>
+            <span>{monthly === null ? "Vérifiez le prix et l’apport pour obtenir une estimation." : `Montant financé : ${formatDh(price - down)} · total estimé : ${formatDh(monthly * months)} · hors frais et assurance.`}</span>
           </div>
-          <div className="notice notice-info"><Info size={16} /><span>Cette formule estime une mensualité constante. Elle n’intègre pas les frais, l’assurance, les arrondis contractuels ni les critères d’acceptation. Seule l’offre écrite de l’organisme fait foi.</span></div>
+          <div className="notice notice-info"><Info size={16} /><span>{confirmedPartner ? "Cette formule estime une mensualité constante. Elle reste indicative et ne remplace pas l’offre écrite de l’organisme." : "Simulation de démonstration basée sur 7 % et une durée choisie. Le taux, les frais, l’assurance, les arrondis contractuels et l’acceptation doivent être confirmés par l’organisme."}</span></div>
         </div></Reveal>
 
         <Reveal delay={100}><div className="form-card finance-request-card"><span className="eyebrow">PARLONS DE VOTRE PROJET</span><h2>Demander une étude</h2><p>Vous pouvez nous écrire même lorsqu’aucun partenaire n’est publié. L’équipe vous indiquera les informations et documents à fournir selon votre situation.</p>{sent && <Notice kind="success">Votre demande a été enregistrée. L’équipe pourra vous recontacter.</Notice>}{error && <Notice kind="error">{error}</Notice>}
