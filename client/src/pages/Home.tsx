@@ -1,5 +1,5 @@
 import { ArrowRight, BadgeCheck, CarFront, KeyRound, MapPin, ShieldCheck } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
 import PageMeta from "@/components/site/PageMeta";
 import { ContactBand, Reveal, SectionHeading, WhatsAppLink } from "@/components/site/Shared";
@@ -10,6 +10,7 @@ import { GOOGLE_REVIEW_SNAPSHOT, GOOGLE_REVIEWS, SITE_CONTACT, SOURCE_MEDIA } fr
 import { trpc } from "@/lib/trpc";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { useLanguage } from "@/lib/i18n";
+import { getFinancingPartnerCards } from "@/lib/financingPartners";
 
 const showroomHighlights = [
   { name: "Le showroom automajorelle", image: "/assets/vehicles/showroom-facade.jpg", maker: "automajorelle", kind: "showroom" as const },
@@ -56,6 +57,7 @@ export default function Home() {
   const inventory = trpc.automajorel.inventory.list.useQuery({});
   const brandsQuery = trpc.automajorel.site.brands.useQuery();
   const partnersQuery = trpc.automajorel.site.financingPartners.useQuery();
+  const financingPartners = useMemo(() => getFinancingPartnerCards(partnersQuery.data), [partnersQuery.data]);
   const vehicles = inventory.data ?? [];
   const stockBrandCount = new Set(vehicles.map(vehicle => vehicle.brand)).size;
   const automaticCount = vehicles.filter(vehicle => vehicle.transmission.toLowerCase().includes("auto")).length;
@@ -158,7 +160,10 @@ export default function Home() {
       </HorizontalCarousel>
     </div></section>
 
-    <section className="section section-dark section-tight"><div className="container story-grid" style={{ gap: 45 }}><Reveal><div className="story-copy"><span className="eyebrow eyebrow-light">FINANCEMENT & PARTENAIRES</span><h2>Un projet à étudier selon votre situation.</h2><p>Parlez-nous de votre recherche. Les solutions, organismes et conditions sont présentés selon les informations vérifiées pour chaque dossier; aucune mensualité ou taux n’est présumé.</p><div className="finance-home-points"><div><strong>01</strong><span>Budget et apport indicatifs</span></div><div><strong>02</strong><span>Étude selon votre dossier</span></div><div><strong>03</strong><span>Conditions confirmées avant décision</span></div></div><Link className="button button-red" href="/financement">Découvrir le financement <ArrowRight size={16} /></Link></div></Reveal><Reveal delay={120}><div className="partner-carousel-wrap">{partnersQuery.isLoading ? <div className="skeleton" /> : partnersQuery.error ? <p className="partner-disclaimer">Les partenaires ne peuvent pas être chargés pour le moment.</p> : partnersQuery.data?.length ? <><HorizontalCarousel label="Organismes de financement confirmés" className="partner-carousel" autoPlay>{partnersQuery.data.map(partner => <div className="partner-card carousel-item" key={partner.id}>{partner.logoUrl ? <img src={partner.logoUrl} alt={partner.name} loading="lazy" /> : <strong>{partner.name}</strong>}</div>)}</HorizontalCarousel><p className="partner-disclaimer">Partenaires et informations affichés après confirmation.</p></> : <p className="partner-disclaimer">Aucun partenaire de financement confirmé n’est publié pour le moment.</p>}</div></Reveal></div></section>
+    <section className="section section-dark section-tight"><div className="container story-grid" style={{ gap: 45 }}>
+      <Reveal><div className="story-copy"><span className="eyebrow eyebrow-light">FINANCEMENT & PARTENAIRES</span><h2>Un projet à étudier selon votre situation.</h2><p>Parlez-nous de votre recherche. Les solutions, organismes et conditions sont présentés selon les informations vérifiées pour chaque dossier; aucune mensualité ou taux n’est présumé.</p><div className="finance-home-points"><div><strong>01</strong><span>Budget et apport indicatifs</span></div><div><strong>02</strong><span>Étude selon votre dossier</span></div><div><strong>03</strong><span>Conditions confirmées avant décision</span></div></div><Link className="button button-red" href="/financement">Découvrir le financement <ArrowRight size={16} /></Link></div></Reveal>
+      <Reveal delay={120}><div className="partner-carousel-wrap"><HorizontalCarousel label="Organismes de financement" className="partner-carousel" autoPlay>{financingPartners.map(partner => <div className="partner-card carousel-item" key={partner.id}>{partner.logoUrl ? <img src={partner.logoUrl} alt={partner.name} loading="lazy" /> : <strong>{partner.name}</strong>}</div>)}</HorizontalCarousel><p className="partner-disclaimer">Les partenaires affichés sont à confirmer selon le projet. La disponibilité, les conditions et l’acceptation dépendent de l’organisme et du dossier. Un logo ne constitue pas une offre de financement.</p></div></Reveal>
+    </div></section>
 
     <ContactBand title="Une question avant votre visite ?" text="Appelez le showroom ou écrivez directement à l’équipe." />
     <HomeDetailDialog detail={activeDetail} onClose={() => setActiveDetail(null)} />

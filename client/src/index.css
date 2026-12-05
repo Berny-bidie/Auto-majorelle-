@@ -1228,8 +1228,12 @@ html[dir="rtl"] .blog-draft-notice, html[dir="rtl"] .blog-article-warning { bord
 .finance-proof-row span { display: inline-flex; align-items: center; gap: 7px; }
 .finance-proof-row svg { color: var(--brand-red); }
 .finance-status-card { display: flex; flex-direction: column; justify-content: center; min-height: 175px; padding: 26px; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--brand-red); box-shadow: 0 15px 35px rgba(20,20,22,.05); }
-.finance-status-title { display: flex; align-items: center; gap: 9px; margin: 12px 0 6px; color: var(--ink); font-size: 19px; font-weight: 800; letter-spacing: -.04em; }
-.finance-status-card p { margin: 0 0 16px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.finance-guidelines-card { justify-content: flex-start; min-height: 220px; }
+.finance-guidelines-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin: 17px 0 14px; }
+.finance-guidelines-grid > div { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.finance-guidelines-grid strong { color: var(--ink); font-size: 23px; line-height: 1; font-weight: 850; letter-spacing: -.05em; }
+.finance-guidelines-grid span { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.finance-guidelines-card p { margin: auto 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .status-dot { width: 9px; height: 9px; border-radius: 99px; background: #8b8885; box-shadow: 0 0 0 4px rgba(139,136,133,.12); }
 .status-dot-success { background: #318247; box-shadow: 0 0 0 4px rgba(49,130,71,.13); }
 .status-dot-error { background: #c33b32; box-shadow: 0 0 0 4px rgba(195,59,50,.13); }
@@ -1249,6 +1253,7 @@ html[dir="rtl"] .blog-draft-notice, html[dir="rtl"] .blog-article-warning { bord
 .partner-detail-card p { margin: 9px 0 8px; color: var(--muted); font-size: 11px; line-height: 1.65; }
 .partner-detail-card small { color: #4f4c4a; font-size: 10px; font-weight: 750; }
 .partner-state { display: inline-flex; align-items: center; gap: 5px; color: #337342; font-size: 9px; font-weight: 850; letter-spacing: .05em; text-transform: uppercase; }
+.partner-state-reference { color: #716d69; }
 .partner-mark { width: 48px; height: 48px; display: grid; flex: 0 0 48px; place-items: center; background: #f0eeeb; color: var(--brand-red); }
 .finance-empty-state { display: flex; align-items: flex-start; gap: 14px; padding: 18px; background: #fbfaf8; border: 1px dashed #cec9c3; }
 .finance-empty-state h3 { margin: 2px 0 6px; font-size: 16px; }

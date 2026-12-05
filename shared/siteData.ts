@@ -68,10 +68,10 @@ export const SOURCE_MEDIA = {
 } as const;
 
 export const SOURCE_PARTNERS = [
-  { name: "Bank Al Yousr", logo: "/assets/partners/bank-al-yousr.png" },
-  { name: "SOFAC", logo: "/assets/partners/sofac.png" },
-  { name: "Wafasalaf", logo: "/assets/partners/wafasalaf.png" },
-  { name: "Salafin", logo: "/assets/partners/salafin.png" },
-  { name: "Maghrebail", logo: "/assets/partners/maghrebail.png" },
-  { name: "Vivalis Salaf", logo: "/assets/partners/vivalis.png" },
+  { name: "Bank Al Yousr", logo: "/assets/partners/bank-al-yousr.jpg" },
+  { name: "SOFAC", logo: "/assets/partners/sofac.jpg" },
+  { name: "Wafasalaf", logo: "/assets/partners/wafasalaf.jpg" },
+  { name: "Salafin", logo: "/assets/partners/salafin.jpg" },
+  { name: "Maghrebail", logo: "/assets/partners/maghrebail.jpg" },
+  { name: "Vivalis Salaf", logo: "/assets/partners/vivalis.jpg" },
 ] as const;
