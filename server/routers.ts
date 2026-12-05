@@ -5,7 +5,7 @@ import { publicProcedure, router } from "./_core/trpc";
 export const appRouter = router({
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(({ ctx }) => ctx.user),
+    me: publicProcedure.query(({ ctx }) => ({ user: ctx.user, diagnostic: ctx.authDiagnostic })),
   }),
   automajorel: automajorelRouter,
 });

@@ -74,14 +74,15 @@ export function useAuth() {
     if (error) throw new Error("La déconnexion n’a pas pu être finalisée.");
     setSession(null);
     setIsPasswordRecovery(false);
-    utils.auth.me.setData(undefined, null);
+    utils.auth.me.setData(undefined, undefined);
     await utils.auth.me.invalidate();
   }, [utils.auth.me]);
 
   return useMemo(() => {
-    const user = meQuery.data ?? null;
+    const user = meQuery.data?.user ?? null;
     return {
       user,
+      diagnostic: meQuery.data?.diagnostic ?? null,
       loading: sessionLoading || (Boolean(session) && meQuery.isLoading),
       error: meQuery.error ?? null,
       isAuthenticated: Boolean(session),
