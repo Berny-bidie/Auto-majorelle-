@@ -66,7 +66,7 @@ async function readSettings(ctx: TrpcContext, includePrivate = false) {
   const merged = { ...DEFAULT_SETTINGS, ...values };
   merged.businessName = normalizeBrandName(values.businessName);
   const configuredAddress = typeof values.address === "string" ? values.address.trim() : "";
-  if (configuredAddress && configuredAddress !== SITE_CONTACT.address && /(?:Alfa\s*2000|Allal El Fassi|Yaakoub El Mansour|Quartier industriel Sidi Ghanem 127)/i.test(configuredAddress)) {
+  if (configuredAddress && configuredAddress !== SITE_CONTACT.address && /Quartier industriel Sidi Ghanem 127/i.test(configuredAddress)) {
     merged.address = SITE_CONTACT.address;
   }
   const internalAddressNote = typeof values.internalAddressNote === "string" ? values.internalAddressNote : "";

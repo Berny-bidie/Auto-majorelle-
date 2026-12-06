@@ -229,7 +229,7 @@ insert into public.site_settings (key, value, is_public) values
   ('secondaryPhoneRaw', '+212660889030', true),
   ('whatsapp', '212678880268', true),
   ('email', 'contact.automajorelle@gmail.com', true),
-  ('address', 'Angle Av. Allal El Fassi & Av. Yaakoub El Mansour, Alfa 2000, Marrakech', true),
+  ('address', 'Quartier industriel Sidi Ghanem 127, Marrakech 40000, Marrakech-Safi, Maroc', true),
   ('hours', 'Lundi–samedi : 09:00–19:00 · Dimanche : sur rendez-vous', true),
   ('instagramUrl', 'https://www.instagram.com/auto_majorelle', true),
   ('facebookUrl', 'https://www.facebook.com/automajorelle', true),
@@ -237,7 +237,7 @@ insert into public.site_settings (key, value, is_public) values
   ('financingAnnualRate', '', false),
   ('financingRateConfirmed', 'false', false),
   ('financingRateSource', '', false),
-  ('internalAddressNote', 'Adresse Alfa 2000 choisie par l’entreprise. La fiche Google consultée indique Sidi Ghanem et d’autres horaires; ne pas copier son Place ID pour l’itinéraire Alfa.', false)
+  ('internalAddressNote', 'Adresse publique communiquée par l’entreprise : utilisez la même adresse sur les pages et les liens d’itinéraire.', false)
 on conflict (key) do nothing;
 
 insert into public.brands (slug, name, logo_url, official_url, official_region, display_order, active) values
