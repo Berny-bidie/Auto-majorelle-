@@ -38,7 +38,7 @@ export function useAuth() {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     if (error) {
       if (error.message.toLowerCase().includes("invalid login credentials")) {
-        throw new Error("Supabase refuse ces identifiants pour le projet automajorelle. Vérifiez l’adresse e-mail utilisée ou réinitialisez le mot de passe ci-dessous.");
+        throw new Error("Identifiant ou mot de passe incorrect.");
       }
       throw new Error(`Connexion impossible : ${error.message}`);
     }
