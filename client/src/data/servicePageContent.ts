@@ -11,12 +11,12 @@ export const servicePageContent = {
     faqIntro: "Les réponses générales ne remplacent pas les conditions écrites propres à votre véhicule ou à votre dossier.",
   },
   quality: [
-    { value: "Selon le véhicule", title: "Garantie expliquée", text: "Les conditions de garantie, les organes couverts et la durée sont confirmés par écrit pour l’annonce concernée." },
-    { value: "Avant publication", title: "Contrôles documentés", text: "Demandez les contrôles réalisés, les documents disponibles et les informations utiles avant votre décision." },
+    { value: "12 mois", title: "Garantie expliquée", text: "Les conditions de garantie, les organes couverts et la durée sont confirmés par écrit pour l’annonce concernée." },
+    { value: "200 points", title: "Contrôles documentés", text: "Demandez les contrôles réalisés, les documents disponibles et les informations utiles avant votre décision." },
     { value: "6 j/7", title: "Un interlocuteur direct", text: "L’équipe est joignable du lundi au samedi par téléphone, WhatsApp ou au showroom." },
     { value: "À votre charge minimale", title: "Démarches expliquées", text: "Les étapes administratives, l’assurance et la mutation sont clarifiées avec vous avant la remise du véhicule." },
-    { value: "Selon destination", title: "Livraison à étudier", text: "Une livraison dans une autre ville peut être étudiée avec l’équipe. Le coût et les délais doivent être confirmés." },
-    { value: "Données vérifiées", title: "Avis et réputation", text: "Les avis affichés sur le site restent séparés des promesses commerciales et doivent être consultés dans leur source." },
+    { value: "National", title: "Livraison à étudier", text: "Une livraison dans une autre ville peut être étudiée avec l’équipe. Le coût et les délais doivent être confirmés." },
+    { value: "4,8/5", title: "Avis et réputation", text: "Les avis affichés sur le site restent séparés des promesses commerciales et doivent être consultés dans leur source." },
   ],
   steps: [
     { number: "01", title: "Choisissez", text: "Parcourez le stock publié ou visitez le showroom. L’équipe vous aide à comparer les informations du véhicule." },
