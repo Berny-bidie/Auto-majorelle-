@@ -135,7 +135,7 @@ export default function Home() {
 
     <section className="section section-brands"><div className="container">
       <SectionHeading eyebrow="UN LARGE CHOIX DE MARQUES" title="Les marques à découvrir" description="Cliquez sur un logo pour ouvrir le site officiel du constructeur." />
-      {brandsQuery.isLoading ? <div className="skeleton" /> : brandsQuery.error ? <p className="notice notice-error">Les marques ne peuvent pas être chargées pour le moment.</p> : brands.length ? <HorizontalCarousel label="Logos des marques automobiles" className="brand-logo-carousel" autoPlay={!activeDetail}>
+      {brandsQuery.isLoading ? <div className="skeleton" /> : brandsQuery.error ? <p className="notice notice-error">Les marques ne peuvent pas être chargées pour le moment.</p> : brands.length ? <HorizontalCarousel label="Logos des marques automobiles" className="brand-logo-carousel" autoPlay>
         {brands.map(brand => <button type="button" className="brand-logo-card carousel-item" key={brand.id} onClick={() => setActiveDetail({ kind: "brand", title: brand.name, image: brand.logoUrl, officialUrl: brand.officialUrl || undefined, officialRegion: brand.officialRegion ?? undefined })} aria-label={`Détails et site officiel : ${brand.name}`}>{brand.logoUrl ? <img src={brand.logoUrl} alt="" loading="lazy" /> : <strong>{brand.name}</strong>}<span>{brand.name}</span></button>)}
       </HorizontalCarousel> : <p>Aucune marque n’est publiée.</p>}
     </div></section>
