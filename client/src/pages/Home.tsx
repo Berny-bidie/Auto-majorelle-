@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, CarFront, KeyRound, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, CarFront, KeyRound, MapPin, Play, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
 import PageMeta from "@/components/site/PageMeta";
@@ -6,6 +6,7 @@ import { ContactBand, Reveal, SectionHeading, WhatsAppLink } from "@/components/
 import HorizontalCarousel from "@/components/site/HorizontalCarousel";
 import VehicleCard from "@/components/site/VehicleCard";
 import HomeDetailDialog, { type HomeDetail } from "@/components/site/HomeDetailDialog";
+import ShowroomVideoDialog from "@/components/site/ShowroomVideoDialog";
 import { GOOGLE_REVIEW_SNAPSHOT, GOOGLE_REVIEWS, SITE_CONTACT, SOURCE_MEDIA } from "@shared/siteData";
 import { trpc } from "@/lib/trpc";
 import { useSiteSettings } from "@/lib/siteSettings";
@@ -60,6 +61,7 @@ const marrakechEditorial = [
 export default function Home() {
   const { locale } = useLanguage();
   const [activeDetail, setActiveDetail] = useState<HomeDetail | null>(null);
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const contact = useSiteSettings();
   const inventory = trpc.automajorel.inventory.list.useQuery({});
@@ -78,18 +80,17 @@ export default function Home() {
     if (!video) return;
     video.loop = true;
     const resumeVideo = () => {
-      if (document.visibilityState === "visible" && video.paused) void video.play().catch(() => {});
+      if (!isVideoOpen && document.visibilityState === "visible" && video.paused) void video.play().catch(() => {});
     };
     video.addEventListener("canplay", resumeVideo);
-    video.addEventListener("pause", resumeVideo);
     document.addEventListener("visibilitychange", resumeVideo);
-    resumeVideo();
+    if (isVideoOpen) video.pause();
+    else resumeVideo();
     return () => {
       video.removeEventListener("canplay", resumeVideo);
-      video.removeEventListener("pause", resumeVideo);
       document.removeEventListener("visibilitychange", resumeVideo);
     };
-  }, []);
+  }, [isVideoOpen]);
   const openHighlight = (item: typeof showroomHighlights[number]) => {
     if (item.kind === "showroom") {
       setActiveDetail({ kind: "showroom", title: item.name, image: item.image, caption: `Showroom automajorelle · ${contact.address}` });
@@ -107,10 +108,10 @@ export default function Home() {
         <source src="/assets/showroom-hero.mp4" type="video/mp4" />
       </video>
       <div className="container hero-inner"><div className="hero-copy">
-        <span className="eyebrow eyebrow-light">SHOWROOM automajorelle · SIDI GHANEM</span>
-        <h1>À Marrakech,<br />la voiture se choisit <em>en vrai.</em></h1>
-        <p>Découvrez les véhicules présentés chez automajorelle. Parcourez les annonces, puis contactez l’équipe pour confirmer la disponibilité et préparer votre visite.</p>
-        <div className="hero-actions"><Link className="button button-red" href="/vehicules">Voir les véhicules <ArrowRight size={16} /></Link><Link className="button button-outline-light" href="/contact">Préparer ma visite</Link></div>
+        <span className="eyebrow eyebrow-light">VISITE VIDÉO · SHOWROOM SIDI GHANEM</span>
+        <h1>Découvrez notre showroom<br /><em>en vidéo.</em></h1>
+        <p>Parcourez notre showroom à Marrakech et les véhicules présentés sur place. Contactez l’équipe pour confirmer les disponibilités et préparer votre visite.</p>
+        <div className="hero-actions"><button className="button button-red" type="button" onClick={() => setIsVideoOpen(true)}><Play size={16} fill="currentColor" /> Lancer la vidéo</button><Link className="button button-outline-light" href="/vehicules">Voir les véhicules <ArrowRight size={16} /></Link></div>
       </div><aside className="hero-proof-card"><span className="eyebrow eyebrow-light">AU SHOWROOM</span><strong>Sidi Ghanem</strong><p>Vente · reprise · financement</p><span className="hero-proof-line" /><small>{contact.address}</small><Link href="/contact">Préparer un passage <ArrowRight size={13} /></Link></aside><div className="hero-scroll-cue"><span>FAIRE DÉFILER</span><i /></div></div>
     </section>
 
@@ -169,8 +170,9 @@ export default function Home() {
 
     <section className="section section-dark section-tight"><div className="container story-grid" style={{ gap: 45 }}><Reveal><div className="story-copy"><span className="eyebrow eyebrow-light">FINANCEMENT & PARTENAIRES</span><h2>Un projet à étudier selon votre situation.</h2><p>Parlez-nous de votre recherche. Les solutions, organismes et conditions sont présentés selon les informations vérifiées pour chaque dossier; aucune mensualité ou taux n’est présumé.</p><div className="finance-home-points"><div><strong>01</strong><span>Budget et apport indicatifs</span></div><div><strong>02</strong><span>Étude selon votre dossier</span></div><div><strong>03</strong><span>Conditions confirmées avant décision</span></div></div><Link className="button button-red" href="/financement">Découvrir le financement <ArrowRight size={16} /></Link></div></Reveal><Reveal delay={120}><div className="partner-carousel-wrap">{partnersQuery.isLoading ? <div className="skeleton" /> : partnersQuery.error ? <p className="partner-disclaimer">Les partenaires ne peuvent pas être chargés pour le moment.</p> : partnersQuery.data?.length ? <><HorizontalCarousel label="Organismes de financement confirmés" className="partner-carousel" autoPlay>{partnersQuery.data.map(partner => <div className="partner-card carousel-item" key={partner.id}>{partner.logoUrl ? <img src={partner.logoUrl} alt={partner.name} loading="lazy" /> : <strong>{partner.name}</strong>}</div>)}</HorizontalCarousel><p className="partner-disclaimer">Partenaires et informations affichés après confirmation.</p></> : <><div className="partner-archive-strip">{archivedPartnerLogos.map(partner => <div className="partner-card partner-card-archived" key={partner.name}><img src={partner.logo} alt={partner.name} loading="lazy" /><span className="partner-state">À confirmer</span></div>)}</div><p className="partner-disclaimer">Les organismes sont présentés à titre indicatif ; aucun accord n’est publié tant que ses conditions ne sont pas confirmées.</p></>}</div></Reveal></div></section>
 
-    <ContactBand title="Une question avant votre visite ?" text="Appelez le showroom ou écrivez directement à l’équipe." />
-    <HomeDetailDialog detail={activeDetail} onClose={() => setActiveDetail(null)} />
+      <ContactBand title="Une question avant votre visite ?" text="Appelez le showroom ou écrivez directement à l’équipe." />
+      <HomeDetailDialog detail={activeDetail} onClose={() => setActiveDetail(null)} />
+      <ShowroomVideoDialog open={isVideoOpen} onOpenChange={setIsVideoOpen} />
     </main>
   </>;
 }
