@@ -3,6 +3,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { publicPlatformScript } from "../server/_core/publicConfig";
 import { appRouter } from "../server/routers";
 import { createContext } from "../server/_core/context";
+import { attachAdminAuthRoutes } from "../server/adminAuth";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -14,6 +15,7 @@ app.get("/api/healthz", (_req, res) => res.status(200).json({ status: "ok" }));
 app.get("/api/platform/config.js", (_req, res) => {
   res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
 });
+attachAdminAuthRoutes(app);
 app.use("/api/trpc", createExpressMiddleware({ router: appRouter, createContext }));
 
 export default async function handler(req: express.Request, res: express.Response) {

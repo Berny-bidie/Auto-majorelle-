@@ -18,8 +18,6 @@ export default function AdminPage() {
   const auth = useAuth();
   const [location] = useLocation();
   const [username, setUsername] = useState("");
-  // Alias public demandé pour l’interface; l’e-mail Supabase reste interne au flux d’authentification.
-  const SUPABASE_ADMIN_EMAIL = "bidieberny1@gmail.com";
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginPending, setLoginPending] = useState(false);
@@ -38,7 +36,7 @@ export default function AdminPage() {
       if (username.trim().toLowerCase() !== "automajorel") {
         throw new Error("Identifiant administrateur incorrect.");
       }
-      await auth.login(SUPABASE_ADMIN_EMAIL, password);
+      await auth.login(username, password);
       setPassword("");
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : "Connexion impossible.");
