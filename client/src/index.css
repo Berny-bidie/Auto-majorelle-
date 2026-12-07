@@ -181,6 +181,19 @@ img { display: block; max-width: 100%; }
 .showroom-reel-nav { display: flex; gap: 7px; margin-top: 6px; }
 .showroom-reel-nav button { min-width: 30px; padding: 5px 4px; border: 1px solid rgba(255,255,255,.42); background: transparent; color: rgba(255,255,255,.72); font-size: 9px; letter-spacing: .08em; cursor: pointer; }
 .showroom-reel-nav button:hover, .showroom-reel-nav button.active { border-color: #fff; background: #fff; color: var(--ink); }
+.showroom-motion-heading .section-heading { margin-bottom: 24px; }
+.showroom-motion-carousel .carousel-track { gap: 14px; padding-bottom: 13px; }
+.showroom-motion-card { position: relative; flex: 0 0 clamp(250px, 29vw, 350px); height: 335px; overflow: hidden; background: #171719; border: 0; padding: 0; color: #fff; text-align: left; cursor: pointer; }
+.showroom-motion-card video { width: 100%; height: 100%; display: block; object-fit: cover; opacity: .86; transition: transform .65s cubic-bezier(.2,.7,.2,1), opacity .35s ease; }
+.showroom-motion-card:hover video, .showroom-motion-card.active video { transform: scale(1.035); opacity: 1; }
+.showroom-motion-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,8,9,.92), rgba(8,8,9,.02) 72%); pointer-events: none; }
+.showroom-motion-copy { position: absolute; inset: auto 20px 18px; display: grid; gap: 6px; pointer-events: none; }
+.showroom-motion-copy b { color: #f3787e; font-size: 10px; letter-spacing: .14em; }
+.showroom-motion-copy strong { font-size: 20px; line-height: 1.05; letter-spacing: -.04em; }
+.showroom-motion-copy > span { color: rgba(255,255,255,.72); font-size: 11px; line-height: 1.45; }
+.showroom-motion-copy em { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; color: #fff; font-size: 9px; font-style: normal; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.showroom-motion-copy em svg { transition: transform .2s ease; }
+.showroom-motion-card:hover .showroom-motion-copy em svg { transform: translateX(3px); }
 .showroom-reel-empty { min-height: 360px; display: flex; flex-direction: column; justify-content: center; padding: 38px; background: var(--ink); color: #fff; }
 .showroom-reel-empty strong { max-width: 320px; margin: 16px 0 9px; font-size: 24px; line-height: 1.08; letter-spacing: -.05em; }
 .showroom-reel-empty p { max-width: 330px; margin: 0 0 20px; color: rgba(255,255,255,.65); font-size: 12px; line-height: 1.75; }

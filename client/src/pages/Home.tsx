@@ -20,6 +20,15 @@ const showroomVideos = [
   "/assets/showroom/drive/showroom-06.mp4",
 ] as const;
 
+const showroomStories = [
+  { title: "Arrivée au showroom", text: "Une première vue, sans filtre." },
+  { title: "Lignes et finitions", text: "Regarder les détails de près." },
+  { title: "Sélection automajorelle", text: "Des véhicules présentés sur place." },
+  { title: "À découvrir en vrai", text: "Voir, comparer, poser les bonnes questions." },
+  { title: "Détails du véhicule", text: "Une présentation concrète avant la visite." },
+  { title: "Préparer votre visite", text: "Contactez l’équipe pour confirmer la disponibilité." },
+] as const;
+
 const activityCards = [
   { icon: CarFront, eyebrow: "ACHETER", title: "Trouver votre prochain véhicule", text: "Parcourez les modèles présentés par automajorelle et demandez les informations utiles avant votre visite.", href: "/vehicules", label: "Voir le catalogue" },
   { icon: KeyRound, eyebrow: "REPRISE", title: "Faire étudier votre voiture", text: "Transmettez les caractéristiques et quelques photos de votre véhicule pour préparer un échange avec l’équipe.", href: "/reprise", label: "Demander une étude" },
@@ -109,13 +118,10 @@ export default function Home() {
     </div></section>
 
     <section className="section section-vehicle-highlights"><div className="container">
-      <div className="section-topline"><SectionHeading eyebrow="VISITE DU SHOWROOM" title="Regarder avant de venir." description="Une immersion vidéo, puis les véhicules réellement publiés par l’équipe. Ouvrez une fiche pour demander sa disponibilité." /><Link className="link-arrow" href="/vehicules">Parcourir les annonces <ArrowRight size={16} /></Link></div>
-      <div className="showroom-reel-layout">
-        <div className="showroom-reel"><video key={showroomVideos[activeVideo]} autoPlay muted loop playsInline controls poster={SOURCE_MEDIA.facade} preload="metadata"><source src={showroomVideos[activeVideo]} type="video/mp4" />Votre navigateur ne prend pas en charge la vidéo.</video><div className="showroom-reel-caption"><span className="eyebrow eyebrow-light">EN IMMERSION · {String(activeVideo + 1).padStart(2, "0")} / {String(showroomVideos.length).padStart(2, "0")}</span><strong>Le showroom automajorelle à Sidi Ghanem</strong><span>Une première visite en images avant votre passage.</span><div className="showroom-reel-nav" aria-label="Choisir une vidéo du showroom">{showroomVideos.map((_, index) => <button type="button" key={index} className={index === activeVideo ? "active" : ""} onClick={() => setActiveVideo(index)} aria-label={`Lire la vidéo ${index + 1}`} aria-current={index === activeVideo ? "true" : undefined}>{String(index + 1).padStart(2, "0")}</button>)}</div></div></div>
-        {featuredVehicles.length > 0 ? <HorizontalCarousel label="Véhicules actuellement publiés" className="vehicle-highlight-carousel" autoPlay={!activeDetail}>
-          {featuredVehicles.map(vehicle => <button type="button" className="vehicle-highlight-card carousel-item" key={vehicle.id} onClick={() => setActiveDetail({ kind: "vehicle", title: `${vehicle.brand} ${vehicle.model}`, image: vehicle.images[0], maker: vehicle.brand, officialUrl: brands.find(brand => brand.name === vehicle.brand)?.officialUrl || undefined, officialRegion: brands.find(brand => brand.name === vehicle.brand)?.officialRegion ?? undefined })} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}`}><img src={vehicle.images[0]} alt={`${vehicle.brand} ${vehicle.model}`} loading="lazy" /><span className="vehicle-highlight-caption"><strong>{vehicle.brand} {vehicle.model}</strong><span>{vehicle.year} · Voir la fiche <ArrowRight size={13} /></span></span></button>)}
-        </HorizontalCarousel> : <div className="showroom-reel-empty"><span className="eyebrow">STOCK EN LIGNE</span><strong>Les prochaines disponibilités arrivent ici.</strong><p>Contactez le showroom pour connaître les modèles présentés aujourd’hui.</p><Link className="link-arrow" href="/contact">Contacter l’équipe <ArrowRight size={14} /></Link></div>}
-      </div>
+      <div className="section-topline showroom-motion-heading"><SectionHeading eyebrow="AU SHOWROOM" title="Le showroom, en mouvement." description="Des séquences tournées sur place pour voir les véhicules autrement avant de préparer votre visite." /><Link className="link-arrow" href="/vehicules">Voir le stock disponible <ArrowRight size={16} /></Link></div>
+      <HorizontalCarousel label="Séquences vidéo du showroom" className="showroom-motion-carousel" autoPlay={!activeDetail}>
+        {showroomStories.map((story, index) => <button type="button" className={`showroom-motion-card carousel-item ${index === activeVideo ? "active" : ""}`} key={story.title} onClick={() => setActiveVideo(index)} aria-label={`Lire la séquence ${story.title}`}><video muted loop playsInline autoPlay={index === activeVideo} poster={SOURCE_MEDIA.facade} preload={index === activeVideo ? "auto" : "metadata"}><source src={showroomVideos[index]} type="video/mp4" />Votre navigateur ne prend pas en charge la vidéo.</video><span className="showroom-motion-shade" /><span className="showroom-motion-copy"><b>{String(index + 1).padStart(2, "0")}</b><strong>{story.title}</strong><span>{story.text}</span><em>Découvrir les véhicules <ArrowRight size={13} /></em></span></button>)}
+      </HorizontalCarousel>
     </div></section>
 
     <section className="section"><div className="container intro-grid">
