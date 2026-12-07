@@ -6,7 +6,6 @@ import { LanguageSwitcher, useLanguage } from "@/lib/i18n";
 import { WhatsAppLink } from "./Shared";
 import { SOURCE_MEDIA } from "@shared/siteData";
 import SocialLinks, { WhatsAppMark } from "./SocialLinks";
-import AssistantChatWidget from "./AssistantChatWidget";
 
 const navItems = [["Accueil", "/"], ["Véhicules", "/vehicules"], ["Services", "/services"], ["Financement", "/financement"], ["Reprise", "/reprise"], ["Blog", "/blog"], ["À propos", "/a-propos"], ["Contact", "/contact"]] as const;
 
@@ -47,5 +46,5 @@ export function FloatingContact() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const contact = useSiteSettings();
-  return <div className="site"><SiteHeader /><main>{children}</main><SiteFooter /><FloatingContact /><AssistantChatWidget /><div className="mobile-action-bar" aria-label="Actions rapides"><a href={`tel:${contact.phoneRaw}`}><Phone size={16} /> Appeler</a><WhatsAppLink message="Bonjour automajorelle, je souhaite en savoir plus." className="mobile-action-whatsapp">WhatsApp</WhatsAppLink></div></div>;
+  return <div className="site"><SiteHeader /><main>{children}</main><SiteFooter /><FloatingContact /><div className="mobile-action-bar" aria-label="Actions rapides"><a href={`tel:${contact.phoneRaw}`}><Phone size={16} /> Appeler</a><WhatsAppLink message="Bonjour automajorelle, je souhaite en savoir plus." className="mobile-action-whatsapp">WhatsApp</WhatsAppLink></div></div>;
 }
