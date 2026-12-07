@@ -13,12 +13,13 @@ function formatDh(value: number) {
 export default function FinancePage() {
   const partners = trpc.automajorel.site.financingPartners.useQuery();
   const mutation = trpc.automajorel.leads.financing.useMutation();
-  const [price, setPrice] = useState(250000);
-  const [down, setDown] = useState(50000);
-  const [months, setMonths] = useState(48);
+  const [price, setPrice] = useState(500000);
+  const [down, setDown] = useState(100000);
+  const [months, setMonths] = useState(12);
   const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [rateOverride, setRateOverride] = useState(7);
 
   const confirmedPartner = partners.data?.find((partner) =>
     partner.annualRate !== null &&
@@ -43,7 +44,7 @@ export default function FinancePage() {
     ])].sort((a, b) => a - b);
   }, [confirmedPartner]);
 
-  const simulationRate = confirmedPartner?.annualRate ?? demoRate;
+  const simulationRate = confirmedPartner?.annualRate ?? rateOverride;
   const simulationTerms = confirmedPartner ? terms : demoTerms;
 
   useEffect(() => {
@@ -87,7 +88,7 @@ export default function FinancePage() {
         vehiclePrice: price,
         downPayment: down,
         termMonths: terms.includes(months) ? months : null,
-        annualRate: confirmedPartner?.annualRate ?? null,
+        annualRate: simulationRate,
       });
       setSent(true);
       form.reset();
@@ -127,7 +128,7 @@ export default function FinancePage() {
             <div className="field"><label htmlFor="calc-price">Prix du véhicule (DH)</label><input id="calc-price" type="number" min="1" step="1000" value={price} onChange={(event) => setPrice(Number(event.target.value))} /></div>
             <div className="field"><label htmlFor="calc-down">Apport envisagé (DH)</label><input id="calc-down" type="number" min="0" step="1000" value={down} onChange={(event) => setDown(Number(event.target.value))} /></div>
             <div className="field"><label htmlFor="calc-months">Durée du crédit (mois)</label><select id="calc-months" value={simulationTerms.includes(months) ? months : ""} onChange={(event) => setMonths(Number(event.target.value))}>{simulationTerms.map((value) => <option key={value} value={value}>{value} mois</option>)}</select></div>
-            <div className="field"><label htmlFor="calc-rate">Taux annuel indicatif</label><input id="calc-rate" readOnly aria-readonly="true" value={`${simulationRate}%${confirmedPartner ? "" : " · démo"}`} /></div>
+            <div className="field"><label htmlFor="calc-rate">Taux annuel indicatif</label><input id="calc-rate" type="number" min="0" max="40" step="0.1" readOnly={Boolean(confirmedPartner)} aria-readonly={Boolean(confirmedPartner)} value={simulationRate} onChange={(event) => setRateOverride(Math.max(0, Math.min(40, Number(event.target.value))))} />{!confirmedPartner && <span className="field-help">Taux ajustable pour la simulation.</span>}</div>
           </div>
           {!priceIsValid && <div className="notice notice-error">Saisissez un prix supérieur à 0 DH.</div>}
           {priceIsValid && !downIsValid && <div className="notice notice-error">L’apport doit être compris entre 0 et le prix du véhicule.</div>}
