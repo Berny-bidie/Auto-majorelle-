@@ -12,15 +12,13 @@ import { useSiteSettings } from "@/lib/siteSettings";
 import { useLanguage } from "@/lib/i18n";
 import { getFinancingPartnerCards } from "@/lib/financingPartners";
 
-const showroomHighlights = [
-  { name: "Le showroom automajorelle", image: "/assets/vehicles/showroom-facade.jpg", maker: "automajorelle", kind: "showroom" as const },
-  { name: "Volkswagen Touareg", image: "/assets/vehicles/volkswagen-touareg.jpg", maker: "Volkswagen", kind: "vehicle" as const },
-  { name: "Porsche Macan", image: "/assets/vehicles/porsche-macan.jpg", maker: "Porsche", kind: "vehicle" as const },
-  { name: "Range Rover", image: "/assets/vehicles/range-rover.jpg", maker: "Range Rover", kind: "vehicle" as const },
-  { name: "Dacia Logan", image: "/assets/vehicles/dacia-logan.jpg", maker: "Dacia", kind: "vehicle" as const },
-  { name: "Kia Sportage", image: "/assets/vehicles/kia-sportage.jpg", maker: "Kia", kind: "vehicle" as const },
-  { name: "MINI Cooper", image: "/assets/vehicles/mini-cooper.jpg", maker: "MINI", kind: "vehicle" as const },
-  { name: "Range Rover Sport", image: "/assets/vehicles/range-rover-sport.jpg", maker: "Range Rover", kind: "vehicle" as const },
+const showroomVideos = [
+  { file: "IMG_2757_propre_sans_son", label: "Arrivée au showroom", detail: "Une première vue, sans filtre." },
+  { file: "IMG_2758_propre_sans_son", label: "Lignes et finitions", detail: "Regarder les détails de près." },
+  { file: "IMG_2876_propre_sans_son", label: "Sélection automajorelle", detail: "Des véhicules présentés sur place." },
+  { file: "IMG_2877_propre_sans_son", label: "À découvrir en vrai", detail: "Voir, comparer, poser les bonnes questions." },
+  { file: "IMG_2896_propre_sans_son", label: "Détails du véhicule", detail: "Une présentation concrète avant la visite." },
+  { file: "IMG_2998_1_propre_sans_son", label: "Préparer votre visite", detail: "Contactez l’équipe pour confirmer la disponibilité." },
 ];
 
 const activityCards = [
@@ -83,15 +81,6 @@ export default function Home() {
       document.removeEventListener("visibilitychange", resumeVideo);
     };
   }, []);
-  const openHighlight = (item: typeof showroomHighlights[number]) => {
-    if (item.kind === "showroom") {
-      setActiveDetail({ kind: "showroom", title: item.name, image: item.image, caption: `Showroom automajorelle · ${contact.address}` });
-      return;
-    }
-    const brand = brands.find(candidate => candidate.name === item.maker);
-    setActiveDetail({ kind: "vehicle", title: item.name, image: item.image, maker: item.maker, officialUrl: brand?.officialUrl || undefined, officialRegion: brand?.officialRegion ?? undefined });
-  };
-
   return <>
     <PageMeta title="automajorelle — Concession automobile à Marrakech" description="Découvrez les véhicules publiés par automajorelle à Marrakech, les solutions de financement, la reprise et les informations du showroom." image="https://files.manuscdn.com/user_upload_by_module/session_file/310519663936004290/oUDvfFqktvDNXfey.jpg" />
     <main className="home-page">
@@ -114,10 +103,15 @@ export default function Home() {
     </div></section>
 
     <section className="section section-vehicle-highlights"><div className="container">
-      <div className="section-topline"><SectionHeading eyebrow="AU SHOWROOM" title="Un aperçu en images." description="Cliquez sur un modèle pour ouvrir sa fiche et demander sa disponibilité." /><Link className="link-arrow" href="/vehicules">Parcourir les annonces <ArrowRight size={16} /></Link></div>
-      <HorizontalCarousel label="Images du showroom et des véhicules" className="vehicle-highlight-carousel" autoPlay={!activeDetail}>
-        {showroomHighlights.map(item => <button type="button" className="vehicle-highlight-card carousel-item" key={item.name} onClick={() => openHighlight(item)} aria-label={`Ouvrir les détails : ${item.name}`}><img src={item.image} alt="" loading="lazy" /><span className="vehicle-highlight-caption"><strong>{item.name}</strong><span>Voir les détails <ArrowRight size={13} /></span></span></button>)}
-      </HorizontalCarousel>
+      <div className="section-topline"><SectionHeading eyebrow="AU SHOWROOM" title="Le showroom, en mouvement." description="Des séquences tournées sur place pour voir les véhicules autrement avant de préparer votre visite." /><Link className="link-arrow" href="/vehicules">Voir le stock disponible <ArrowRight size={16} /></Link></div>
+      <div className="showroom-video-grid" aria-label="Vidéos du showroom et des véhicules">
+        {showroomVideos.map((video, index) => <Link className={`showroom-video-card showroom-video-card-${index + 1}`} href="/vehicules" key={video.file} aria-label={`${video.label} — voir les véhicules disponibles`}>
+          <video muted loop autoPlay playsInline preload={index < 3 ? "auto" : "metadata"} poster={`/assets/showroom-videos/${video.file}.jpg`} aria-hidden="true"><source src={`/assets/showroom-videos/${video.file}.mp4`} type="video/mp4" /></video>
+          <span className="showroom-video-shade" />
+          <span className="showroom-video-index">0{index + 1}</span>
+          <span className="showroom-video-caption"><strong>{video.label}</strong><small>{video.detail}</small><span className="showroom-video-link">Découvrir les véhicules <ArrowRight size={13} /></span></span>
+        </Link>)}
+      </div>
     </div></section>
 
     <section className="section"><div className="container intro-grid">
@@ -141,7 +135,7 @@ export default function Home() {
 
     <section className="section section-brands"><div className="container">
       <SectionHeading eyebrow="UN LARGE CHOIX DE MARQUES" title="Les marques à découvrir" description="Cliquez sur un logo pour ouvrir le site officiel du constructeur." />
-      {brandsQuery.isLoading ? <div className="skeleton" /> : brandsQuery.error ? <p className="notice notice-error">Les marques ne peuvent pas être chargées pour le moment.</p> : brands.length ? <HorizontalCarousel label="Logos des marques automobiles" className="brand-logo-carousel" autoPlay={!activeDetail}>
+      {brandsQuery.isLoading ? <div className="skeleton" /> : brandsQuery.error ? <p className="notice notice-error">Les marques ne peuvent pas être chargées pour le moment.</p> : brands.length ? <HorizontalCarousel label="Logos des marques automobiles" className="brand-logo-carousel" autoPlay>
         {brands.map(brand => <button type="button" className="brand-logo-card carousel-item" key={brand.id} onClick={() => setActiveDetail({ kind: "brand", title: brand.name, image: brand.logoUrl, officialUrl: brand.officialUrl || undefined, officialRegion: brand.officialRegion ?? undefined })} aria-label={`Détails et site officiel : ${brand.name}`}>{brand.logoUrl ? <img src={brand.logoUrl} alt="" loading="lazy" /> : <strong>{brand.name}</strong>}<span>{brand.name}</span></button>)}
       </HorizontalCarousel> : <p>Aucune marque n’est publiée.</p>}
     </div></section>
