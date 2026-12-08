@@ -2,10 +2,10 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { Express, Request, Response } from "express";
 
 const COOKIE = "automajorel_admin_session";
-const USERNAME = "automajorel";
+const USERNAME = "automajorelle";
 // The environment variable is preferred in production. The fallback preserves the requested
 // single-admin setup when the project is run locally before Vercel secrets are configured.
-const configuredPassword = () => process.env.ADMIN_PASSWORD || "AutoMajorel2026";
+const configuredPassword = () => process.env.ADMIN_PASSWORD || "automajorelle2026";
 const secret = () => process.env.ADMIN_SESSION_SECRET || createHash("sha256").update(configuredPassword()).digest("hex");
 
 function hash(value: string) { return createHash("sha256").update(value).digest("hex"); }
