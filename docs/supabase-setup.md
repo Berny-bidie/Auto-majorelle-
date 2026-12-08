@@ -1,18 +1,18 @@
-# Configuration Supabase — Auto Majorelle
+# Configuration Supabase — Auto Majorelle Production
 
 ## Projet et variables
 
-Le backend du site est rattaché au projet Supabase `auto-majorel` (`vbcwmymamzrnenyilhau`, région `eu-west-3`). L’URL et la clé **publishable** sont déjà dans `shared/supabaseProject.ts`; elles peuvent être surchargées en local à partir de `.env.example`.
+Le projet de production est `Auto Majorelle Production` (`bnpvekfeaynurftkqsck`, région West EU / Paris), à l’adresse `https://bnpvekfeaynurftkqsck.supabase.co`. L’URL et la clé publishable publique sont enregistrées dans `shared/supabaseProject.ts`; elles peuvent être surchargées par `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
-La clé publishable est destinée au navigateur et n’est pas un secret. Elle n’autorise aucune opération administrative à elle seule : l’accès aux tables et fichiers est borné par les politiques RLS, et les mutations admin nécessitent un JWT Supabase Auth dont l’utilisateur est inscrit dans `public.admin_users`. **Ne jamais placer `SUPABASE_SERVICE_ROLE_KEY` dans `.env`, dans une variable `VITE_*`, dans le client ou dans le dépôt.** La seule utilisation du rôle de service est côté Edge Function de reprise, via le secret fourni au runtime Supabase.
+La clé publishable est destinée au navigateur et n’est pas un secret. Elle n’autorise aucune opération administrative à elle seule : l’accès aux tables et fichiers est limité par RLS, et les mutations admin nécessitent un JWT Supabase Auth dont l’utilisateur figure dans `public.admin_users`. Ne jamais placer `SUPABASE_SERVICE_ROLE_KEY` dans une variable `VITE_*`, le client ou le dépôt. L’Edge Function de reprise utilise son secret serveur géré par Supabase.
 
-Les variables runtime utilisées côté serveur sont `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (l’ancienne variable `SUPABASE_ANON_KEY` reste acceptée pour compatibilité). Les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` sont publiques, destinées au client uniquement.
+## Connexion administrateur
 
-## Premier administrateur
+L’écran `/admin` et toutes les sections `/admin/...` affichent le nom d’utilisateur `automajorelle`; le hook d’authentification le traduit en interne vers l’adresse Auth `bidieberny1@gmail.com`. Le mot de passe n’est jamais inscrit dans le code. Le compte doit exister dans Supabase Authentication et son UUID doit être autorisé dans `public.admin_users` avec le rôle `admin`.
 
-Il n’y a pas d’écran d’inscription public. Le compte administrateur actuellement autorisé est **`bidieberny1@gmail.com`**. Il se gère dans [Supabase Authentication → Users](https://supabase.com/dashboard/project/vbcwmymamzrnenyilhau/auth/users). Si le mot de passe est inconnu, utilisez la réinitialisation Supabase ; aucun mot de passe n’est stocké dans le dépôt ou accessible au frontend.
+Configurer Supabase Authentication → URL Configuration : Site URL `https://automajorel.vercel.app`; Redirect URLs autorisées : `https://automajorel.vercel.app/admin` et `https://automajorel.vercel.app/admin/vehicules`. Une demande de réinitialisation depuis l’un de ces chemins conserve ce chemin pour le retour.
 
-Après avoir créé l’utilisateur, exécutez une seule fois dans le SQL Editor, en remplaçant l’adresse par celle du compte autorisé :
+Après création de l’utilisateur, exécuter une fois dans SQL Editor (ou dans une migration d’initialisation sécurisée) :
 
 ```sql
 insert into public.admin_users (user_id, email, role)
@@ -23,7 +23,7 @@ on conflict (user_id) do update
 set email = excluded.email, role = excluded.role;
 ```
 
-Pour vérifier :
+Vérifier l’UUID et le rôle :
 
 ```sql
 select user_id, email, role, created_at
@@ -32,21 +32,14 @@ order by created_at desc
 limit 20;
 ```
 
-L’utilisateur se connecte sur `/admin`. Pour retirer un accès, supprimez la ligne correspondante de `public.admin_users` et désactivez le compte dans Authentication. Le rôle `editor` bénéficie des mêmes protections opérationnelles pour les écrans actuels; le rôle `admin` est destiné à l’administration complète.
-
 ## Schéma, sécurité et médias
 
-Les migrations versionnées se trouvent dans `supabase/migrations/`. Le schéma contient `vehicles`, `brands`, `services`, `financing_partners`, `leads`, `blog_posts`, `site_settings` et `admin_users`. Toutes les tables actives sont sous RLS. Les requêtes publiques ne lisent que les annonces disponibles/publiées, les services actifs/publiés, les partenaires confirmés/publiés, les articles publiés et les paramètres marqués publics. Les écritures métier sont réservées aux administrateurs, sauf les insertions explicitement validées des formulaires contact, rendez-vous et financement.
+Appliquer les fichiers SQL de `supabase/migrations/` dans l’ordre lexical, une seule fois, en vérifiant les résultats de chaque exécution. Le schéma crée `vehicles`, `brands`, `services`, `financing_partners`, `leads`, `blog_posts`, `site_settings` et `admin_users`, les politiques RLS, les buckets Storage et les données de référence non sensibles. Aucune annonce de véhicule fictive n’est ajoutée. La migration `20261208000000_vehicle_images_max_six.sql` ajoute la contrainte SQL de six images par véhicule.
 
-Storage contient deux buckets :
+Storage contient `public-media` (médias publics du site; écriture réservée aux admins) et `trade-in-photos` (photos de reprise privées; accès administrateur signé et temporaire). Les images de véhicules acceptent JPEG, PNG ou WebP et sont limitées à 5 Mo par fichier. La limite de six images est contrôlée par le formulaire, l’API tRPC et Postgres.
 
-- `public-media` : médias de véhicules, marques, services, articles et partenaires; téléchargement public en lecture, création/modification/suppression par admin seulement.
-- `trade-in-photos` : photos de reprise **privées**; les visiteurs n’ont aucun droit de lecture. L’Edge Function `submit-trade-in` valide et écrit les fichiers avec son secret serveur; les admins obtiennent uniquement des URL signées de courte durée.
+Déployer ensuite l’Edge Function `submit-trade-in`; son secret `ALLOWED_ORIGINS` doit autoriser `https://automajorel.vercel.app` ainsi que les origines locales/prévisualisation requises. Ne pas exposer la clé secrète Supabase dans le navigateur ou le dépôt.
 
-L’Edge Function autorise les origines de Preview Manus et `localhost` pour le développement. Lorsqu’un domaine public est choisi, configurez le secret Edge Function `ALLOWED_ORIGINS` comme liste séparée par des virgules d’origines exactes avec protocole, par exemple `https://exemple.ma,https://www.exemple.ma`. Ne mettez pas de chemin ni de barre finale.
+## Contrôles de validation
 
-## Migrations, données et validation
-
-N’exécutez pas les migrations deux fois manuellement. Appliquez les fichiers via l’outil de migration Supabase/CI. Aucun véhicule fictif n’est préchargé. Les marques existantes sont conservées; les services déjà présents sont repris sans ajout de conditions commerciales. Les articles importés et partenaires source restent en brouillon/non confirmés tant que leur contenu ou partenariat n’est pas vérifié.
-
-Pour tester l’accès, utilisez d’abord `/healthz` (HTTP 200), puis vérifiez les routes publiques sans JWT. Dans un navigateur non connecté, `/admin` doit afficher uniquement l’écran de connexion et toute mutation admin via l’API doit renvoyer `UNAUTHORIZED`. Un utilisateur authentifié qui n’est pas présent dans `admin_users` doit recevoir `FORBIDDEN`. Un administrateur peut gérer le catalogue, les marques, les services, les partenaires confirmés, les articles, les demandes, leurs statuts et les coordonnées.
+Lancer `pnpm check`, `pnpm test` et `pnpm build`. Après application des migrations, vérifier `/api/health`, les données publiques et la connexion à `/admin` puis `/admin/vehicules`; tester la création d’un brouillon, le téléversement de six images, et le rejet d’une septième. L’accès aux mutations doit être refusé aux sessions qui ne figurent pas dans `admin_users`.
