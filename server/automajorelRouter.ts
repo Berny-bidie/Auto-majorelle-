@@ -108,10 +108,19 @@ async function uploadPublicImage(ctx: TrpcContext, dataUrl: string, prefix: stri
   return ctx.supabase.storage.from("public-media").getPublicUrl(path).data.publicUrl;
 }
 async function findBrand(ctx: TrpcContext, name: string) {
-  const { data, error } = await ctx.supabase.from("brands").select("id").eq("name", name).maybeSingle();
+  const cleanName = name.trim();
+  const { data, error } = await ctx.supabase.from("brands").select("id").ilike("name", cleanName).maybeSingle();
   if (error) failDb(error);
-  if (!data) throw new TRPCError({ code: "BAD_REQUEST", message: "Ajoutez d’abord cette marque dans l’onglet Marques." });
-  return data.id;
+  if (data) return data.id;
+  const slug = cleanName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90) || `marque-${Date.now().toString(36)}`;
+  const created = await ctx.supabase.from("brands").insert({ slug, name: cleanName, logo_url: "", official_url: null, official_region: "Maroc", description: "", display_order: 999, active: true }).select("id").single();
+  if (created.error?.code === "23505") {
+    const retry = await ctx.supabase.from("brands").select("id").ilike("name", cleanName).maybeSingle();
+    if (retry.error) failDb(retry.error);
+    if (retry.data) return retry.data.id;
+  }
+  if (created.error) failDb(created.error);
+  return created.data.id;
 }
 
 function makeVehicleSlug(brand: string, model: string, year: number) {
@@ -177,6 +186,42 @@ export const automajorelRouter = router({
       const { data, error } = await ctx.supabase.from("vehicles").select(vehicleSelect).eq("slug", input.slug).eq("published", true).eq("availability", "available").maybeSingle();
       if (error) failDb(error);
       return data ? mapVehicle(data as unknown as VehicleRow) : null;
+    }),
+  }),
+  assistant: router({
+    reply: publicProcedure.input(z.object({ message: z.string().trim().min(1).max(500) })).mutation(async ({ ctx, input }) => {
+      const question = input.message.toLocaleLowerCase("fr");
+      const settings = await readSettings(ctx);
+      if (/adresse|où|ou se trouve|localisation|showroom|visiter|horaires|heure/.test(question)) {
+        return { answer: `Le showroom automajorelle se trouve au ${settings.address}. Les horaires actuels sont : ${settings.hours}. Pour préparer votre passage, appelez le ${settings.phone} ou écrivez sur WhatsApp.`, quickReplies: ["Quels véhicules sont disponibles ?", "Quels services proposez-vous ?"] };
+      }
+      if (/financ|crédit|credit|mensual|taux|apport|partenaire/.test(question)) {
+        const { data, error } = await ctx.supabase.from("financing_partners").select("name").eq("is_confirmed", true).eq("published", true).order("display_order").limit(20);
+        if (error) failDb(error);
+        const names = (data ?? []).map(row => row.name).join(", ");
+        return { answer: `L’équipe peut étudier votre projet de financement selon le véhicule, votre apport et votre dossier. ${names ? `Les partenaires actuellement affichés sont : ${names}.` : "Les partenaires sont présentés lorsqu’ils sont confirmés."} Les conditions finales sont expliquées par l’équipe avant toute décision.`, quickReplies: ["Voir les véhicules disponibles", "Comment demander une reprise ?"] };
+      }
+      if (/repris|reprise|échange|echange|ancienne voiture|mon véhicule|mon vehicule/.test(question)) {
+        return { answer: "Pour une reprise, transmettez la marque, le modèle, l’année, le kilométrage, l’énergie, l’état général et quelques photos depuis la page Reprise. L’équipe vous recontactera pour examiner le véhicule et préparer une estimation.", quickReplies: ["Ouvrir la page Reprise", "Où se trouve le showroom ?"] };
+      }
+      if (/service|garantie|entretien|accompagnement|démarche|demarche/.test(question)) {
+        const { data, error } = await ctx.supabase.from("services").select("name").eq("active", true).eq("published", true).order("display_order").limit(20);
+        if (error) failDb(error);
+        const names = (data ?? []).map(row => row.name).join(", ");
+        return { answer: names ? `Les services publiés par automajorelle comprennent : ${names}. Consultez la page Services pour le détail et contactez l’équipe pour votre situation.` : "Automajorelle accompagne la recherche, la visite, la reprise et le financement. Consultez la page Services ou contactez l’équipe pour préciser votre besoin.", quickReplies: ["Quels véhicules sont disponibles ?", "Préparer une visite"] };
+      }
+      if (/marque|constructeur/.test(question)) {
+        const { data, error } = await ctx.supabase.from("brands").select("name").eq("active", true).order("display_order").limit(30);
+        if (error) failDb(error);
+        return { answer: data?.length ? `Les marques visibles sur le site sont : ${data.map(row => row.name).join(", ")}. Le stock disponible évolue ; vérifiez chaque annonce avant de vous déplacer.` : "Les marques du stock sont mises à jour dans le catalogue. Consultez la page Véhicules pour voir les disponibilités.", quickReplies: ["Voir le stock disponible", "Où se trouve le showroom ?"] };
+      }
+      const { data, error } = await ctx.supabase.from("vehicles").select("model,year,price_dh,brands(name)").eq("published", true).eq("availability", "available").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6);
+      if (error) failDb(error);
+      if (/stock|véhicule|vehicule|voiture|disponib|prix|modèle|modele|catalogue/.test(question)) {
+        const vehicles = (data ?? []).map(row => `${(row.brands as { name?: string } | null)?.name ?? ""} ${row.model} (${row.year}) — ${new Intl.NumberFormat("fr-MA").format(row.price_dh)} DH`.trim());
+        return { answer: vehicles.length ? `Voici les véhicules actuellement publiés et disponibles :\n${vehicles.join("\n")}` : "Aucun véhicule disponible n’est publié pour le moment. Contactez le showroom pour connaître les arrivages.", quickReplies: ["Comment fonctionne le financement ?", "Préparer une visite"] };
+      }
+      return { answer: `Je peux vous renseigner sur le stock, le financement, la reprise, les services, les marques et la visite du showroom à Marrakech. Que souhaitez-vous préparer ?`, quickReplies: ["Quels véhicules sont disponibles ?", "Comment fonctionne le financement ?", "Où se trouve le showroom ?"] };
     }),
   }),
   blog: router({
@@ -253,6 +298,7 @@ export const automajorelRouter = router({
       const brandId = await findBrand(ctx, input.brand);
       const slug = await uniqueVehicleSlug(ctx, input.slug, input.brand, input.model, input.year);
       const { data, error } = await ctx.supabase.from("vehicles").insert({ brand_id: brandId, slug, model: input.model, year: input.year, price_dh: input.priceDh, mileage_km: input.mileageKm, fuel: input.fuel, transmission: input.transmission, power_cv: input.powerCv, category: input.category, description: input.description, equipment: input.equipment, images: input.images, availability: input.availability, published: input.published, featured: input.featured, warranty_note: input.warrantyNote, published_at: input.published ? new Date().toISOString() : null }).select("id").single();
+      if (error?.code === "23514") throw new TRPCError({ code: "BAD_REQUEST", message: "Une valeur du véhicule ne respecte pas les règles de la base. Vérifiez l’année, le prix, le kilométrage et la disponibilité." });
       if (error) failDb(error);
       return { id: data.id };
     }),
