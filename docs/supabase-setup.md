@@ -4,7 +4,7 @@
 
 Le projet de production est `Auto Majorelle Production` (`bnpvekfeaynurftkqsck`, région West EU / Paris), à l’adresse `https://bnpvekfeaynurftkqsck.supabase.co`. L’URL et la clé publishable publique sont enregistrées dans `shared/supabaseProject.ts`; elles peuvent être surchargées par `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
-La clé publishable est destinée au navigateur et n’est pas un secret. Elle n’autorise aucune opération administrative à elle seule : les mutations admin passent par le backend Node/tRPC et sa session HTTP sécurisée. Ne jamais placer `SUPABASE_SERVICE_ROLE_KEY` dans une variable `VITE_*`, le client ou le dépôt. L’Edge Function de reprise utilise son secret serveur géré par Supabase.
+La clé publishable est destinée au navigateur et n’est pas un secret. Elle n’autorise aucune opération administrative à elle seule : les mutations admin passent par le backend Node/tRPC et sa session HTTP sécurisée. Le serveur accepte `SUPABASE_SECRET_KEY` (clé secrète Supabase recommandée) ou `SUPABASE_SERVICE_ROLE_KEY` (JWT de compatibilité). Ces variables doivent rester sensibles et côté serveur. Ne jamais placer l’une d’elles dans une variable `VITE_*`, le client ou le dépôt. L’Edge Function de reprise utilise son secret serveur géré par Supabase.
 
 ## Connexion administrateur
 

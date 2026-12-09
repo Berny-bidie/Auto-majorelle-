@@ -17,7 +17,7 @@ export type TrpcContext = {
 export async function createContext(opts: CreateExpressContextOptions): Promise<TrpcContext> {
   if (isDirectAdminRequest(opts.req)) {
     const user = { id: "direct-admin", email: null, role: "admin" };
-    if (!supabaseServiceRoleKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY is required for direct admin operations");
+    if (!supabaseServiceRoleKey) throw new Error("SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY is required for direct admin operations");
     return { req: opts.req, res: opts.res, supabase: createRequestSupabase(undefined, true), user, isAdmin: true };
   }
   return { req: opts.req, res: opts.res, supabase: createRequestSupabase(), user: null, isAdmin: false };
