@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getScaledImageDimensions, MAX_IMAGE_DIMENSION, MAX_INLINE_IMAGE_BYTES } from "./imageUpload";
+import { appendImageUrl, getScaledImageDimensions, MAX_IMAGE_DIMENSION, MAX_INLINE_IMAGE_BYTES, uploadImagesSequentially } from "./imageUpload";
 
 describe("image upload sizing", () => {
   it("scales landscape images below the configured long-edge limit", () => {
@@ -21,5 +21,25 @@ describe("image upload sizing", () => {
 
   it("rejects invalid dimensions", () => {
     expect(() => getScaledImageDimensions(0, 100)).toThrow(RangeError);
+  });
+
+  it("appends imported URLs without discarding images already in the draft", () => {
+    expect(appendImageUrl("https://example.com/old.jpg", "https://example.com/new.jpg"))
+      .toBe("https://example.com/old.jpg\nhttps://example.com/new.jpg");
+  });
+
+  it("keeps each successfully uploaded URL when a later file fails", async () => {
+    const saved: string[] = [];
+    const upload = uploadImagesSequentially(
+      ["first", "second", "third"],
+      async (_file, index) => {
+        if (index === 1) throw new Error("Storage indisponible");
+        return `https://example.com/${index}.jpg`;
+      },
+      url => saved.push(url),
+    );
+
+    await expect(upload).rejects.toThrow("Storage indisponible");
+    expect(saved).toEqual(["https://example.com/0.jpg"]);
   });
 });

@@ -3,6 +3,26 @@ import { MAX_VEHICLE_IMAGE_BYTES } from "@shared/vehicleImages";
 export const MAX_INLINE_IMAGE_BYTES = 2_800_000;
 export const MAX_IMAGE_DIMENSION = 1920;
 
+export function appendImageUrl(images: string, url: string): string {
+  const urls = images.split(/[\n,]/).map(value => value.trim()).filter(Boolean);
+  return urls.includes(url) ? urls.join("\n") : [...urls, url].join("\n");
+}
+
+export async function uploadImagesSequentially<T>(
+  files: readonly T[],
+  uploadOne: (file: T, index: number) => Promise<string>,
+  onUploaded: (url: string, file: T, index: number) => void,
+): Promise<string[]> {
+  const urls: string[] = [];
+  for (let index = 0; index < files.length; index++) {
+    const file = files[index]!;
+    const url = await uploadOne(file, index);
+    urls.push(url);
+    onUploaded(url, file, index);
+  }
+  return urls;
+}
+
 export function getScaledImageDimensions(width: number, height: number, maxDimension = MAX_IMAGE_DIMENSION) {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || maxDimension <= 0) {
     throw new RangeError("Dimensions d’image invalides.");
