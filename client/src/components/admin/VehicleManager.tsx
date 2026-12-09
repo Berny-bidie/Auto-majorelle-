@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { Notice } from "@/components/site/Shared";
 import { formatDh, formatKm, slugify } from "@/lib/site";
@@ -15,6 +15,7 @@ export default function VehicleManager() {
   const utils = trpc.useUtils();
   const query = trpc.automajorel.admin.vehicles.useQuery();
   const upload = trpc.automajorel.admin.uploadImage.useMutation();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draft, setDraft] = useState<VehicleDraft | null>(null);
   const [message, setMessage] = useState("");
@@ -84,7 +85,7 @@ export default function VehicleManager() {
       <div><label>Catégorie *</label><input required maxLength={60} placeholder="SUV, Berline…" value={draft.category} onChange={event => updateField("category", event.target.value)} /></div><div><label>Puissance (ch)</label><input type="number" min="0" value={draft.powerCv} onChange={event => updateField("powerCv", event.target.value)} /></div>
       <div className="field-full"><label>Description *</label><textarea required minLength={10} maxLength={10000} value={draft.description} onChange={event => updateField("description", event.target.value)} /></div>
       <div className="field-full"><label>Équipements (un par ligne)</label><textarea value={draft.equipment} onChange={event => updateField("equipment", event.target.value)} /></div>
-      <div className="field-full"><label>Photos ({imageCount}/{MAX_VEHICLE_IMAGES} maximum) — URL, une par ligne</label><textarea placeholder="https://…/storage/v1/object/public/public-media/…" value={draft.images} onChange={event => updateField("images", event.target.value)} /><div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 9, flexWrap: "wrap" }}><label className="button button-outline button-small"><Upload size={14} /> Importer des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={upload.isPending || imageCount >= MAX_VEHICLE_IMAGES} onChange={uploadPhotos} hidden /></label><span className="field-help">Sélection multiple · JPG, PNG ou WebP · 5 Mo max par fichier · six images maximum par véhicule.</span></div></div>
+      <div className="field-full"><label>Photos ({imageCount}/{MAX_VEHICLE_IMAGES} maximum) — URL, une par ligne</label><textarea placeholder="https://…/storage/v1/object/public/public-media/…" value={draft.images} onChange={event => updateField("images", event.target.value)} /><div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 9, flexWrap: "wrap" }}><button className="button button-outline button-small" type="button" disabled={upload.isPending || imageCount >= MAX_VEHICLE_IMAGES} onClick={() => fileInputRef.current?.click()}><Upload size={14} /> {upload.isPending ? "Import en cours…" : "Importer des photos"}</button><input ref={fileInputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={upload.isPending || imageCount >= MAX_VEHICLE_IMAGES} onChange={uploadPhotos} /><span className="field-help">Sélection multiple · JPG, PNG ou WebP · 5 Mo max par fichier · six images maximum par véhicule.</span></div></div>
       <div><label>Disponibilité</label><select value={draft.availability} onChange={event => updateField("availability", event.target.value as VehicleDraft["availability"])}><option value="available">Disponible</option><option value="reserved">Réservé</option><option value="sold">Vendu</option></select></div><div><label>Garantie (si confirmée)</label><input maxLength={300} value={draft.warrantyNote} onChange={event => updateField("warrantyNote", event.target.value)} /></div>
       <div className="admin-checks"><label><input type="checkbox" checked={draft.published} onChange={event => updateField("published", event.target.checked)} /> Publier</label><label><input type="checkbox" checked={draft.featured} onChange={event => updateField("featured", event.target.checked)} /> Mettre en avant</label></div>
       <div className="field-full form-actions"><button className="button button-red" type="submit" disabled={create.isPending || update.isPending || upload.isPending}>Enregistrer</button><button className="button button-outline" type="button" onClick={() => setDraft(null)}>Annuler</button></div>

@@ -411,9 +411,10 @@ img { display: block; max-width: 100%; }
 .form-card, .info-card, .admin-card, .article-card, .service-card, .vehicle-card { transition: box-shadow .3s ease, transform .3s ease, border-color .3s ease; }
 .form-card:hover, .info-card:hover, .admin-card:hover, .article-card:hover, .service-card:hover, .vehicle-card:hover { border-color: rgba(30,30,32,.18); box-shadow: 0 16px 36px rgba(20,20,22,.07); }
 .button { position: relative; overflow: hidden; transition: transform .22s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease; }
-.button::after { position: absolute; top: 0; bottom: 0; left: -45%; width: 25%; background: rgba(255,255,255,.18); content: ""; transform: skewX(-18deg) translateX(-160%); transition: transform .55s ease; }
+.button::after { position: absolute; top: 0; bottom: 0; left: -45%; width: 25%; background: rgba(255,255,255,.18); content: ""; pointer-events: none; transform: skewX(-18deg) translateX(-160%); transition: transform .55s ease; }
 .button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(22,22,24,.12); }
 .button:hover::after { transform: skewX(-18deg) translateX(580%); }
+.visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 
 .not-found { min-height: 55vh; display: grid; place-items: center; padding: 60px 24px; text-align: center; }
 .not-found h1 { margin: 9px 0; font-size: clamp(42px,7vw,76px); letter-spacing: -.08em; }
