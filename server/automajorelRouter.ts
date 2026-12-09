@@ -28,7 +28,8 @@ const DEFAULT_SETTINGS: Record<string, string> = {
 const settingPublicKeys = new Set(["businessName", "phone", "phoneRaw", "secondaryPhone", "secondaryPhoneRaw", "whatsapp", "email", "address", "hours", "instagramUrl", "facebookUrl", "tiktokUrl"]);
 const vehicleSelect = "id,brand_id,slug,model,year,price_dh,mileage_km,fuel,transmission,power_cv,category,description,equipment,images,availability,published,featured,warranty_note,published_at,created_at,updated_at,brands(name)";
 
-function failDb(error: { code?: string } | null | undefined): never {
+function failDb(error: { code?: string; message?: string } | null | undefined): never {
+  console.error("[supabase-query-error]", { code: error?.code ?? "unknown", message: (error?.message ?? "unknown").slice(0, 180) });
   const code = error?.code === "23505" ? "CONFLICT" : error?.code === "23503" || error?.code === "23514" ? "BAD_REQUEST" : error?.code === "42501" ? "FORBIDDEN" : "INTERNAL_SERVER_ERROR";
   const message = code === "CONFLICT" ? "Cette valeur existe déjà." : code === "BAD_REQUEST" ? "Les données ne respectent pas les règles métier." : code === "FORBIDDEN" ? "Opération non autorisée." : "La base de données est temporairement indisponible.";
   throw new TRPCError({ code, message });
