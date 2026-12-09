@@ -11,22 +11,10 @@ import { trpc } from "@/lib/trpc";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { useLanguage } from "@/lib/i18n";
 
-const showroomVideos = [
-  "/assets/showroom/drive/showroom-01.mp4",
-  "/assets/showroom/drive/showroom-02.mp4",
-  "/assets/showroom/drive/showroom-03.mp4",
-  "/assets/showroom/drive/showroom-04.mp4",
-  "/assets/showroom/drive/showroom-05.mp4",
-  "/assets/showroom/drive/showroom-06.mp4",
-] as const;
-
 const showroomStories = [
-  { title: "Arrivée au showroom", text: "Une première vue, sans filtre." },
-  { title: "Lignes et finitions", text: "Regarder les détails de près." },
-  { title: "Sélection automajorelle", text: "Des véhicules présentés sur place." },
-  { title: "À découvrir en vrai", text: "Voir, comparer, poser les bonnes questions." },
-  { title: "Détails du véhicule", text: "Une présentation concrète avant la visite." },
-  { title: "Préparer votre visite", text: "Contactez l’équipe pour confirmer la disponibilité." },
+  { title: "Arrivée au showroom", text: "Une première vue, sans filtre.", video: "/assets/showroom-videos/IMG_2757_propre_sans_son.mp4", poster: "/assets/showroom-videos/IMG_2757_propre_sans_son.jpg" },
+  { title: "Lignes et finitions", text: "Regarder les détails de près.", video: "/assets/showroom-videos/IMG_2758_propre_sans_son.mp4", poster: "/assets/showroom-videos/IMG_2758_propre_sans_son.jpg" },
+  { title: "Sélection automajorelle", text: "Des véhicules présentés sur place.", video: "/assets/showroom-videos/IMG_2876_propre_sans_son.mp4", poster: "/assets/showroom-videos/IMG_2876_propre_sans_son.jpg" },
 ] as const;
 
 const activityCards = [
@@ -91,7 +79,7 @@ export default function Home() {
   }, []);
   useEffect(() => {
     if (activeDetail) return;
-    const timer = window.setInterval(() => setActiveVideo(current => (current + 1) % showroomVideos.length), 7600);
+    const timer = window.setInterval(() => setActiveVideo(current => (current + 1) % showroomStories.length), 7600);
     return () => window.clearInterval(timer);
   }, [activeDetail]);
   const featuredVehicles = vehicles.filter(vehicle => vehicle.images?.[0]).slice(0, 6);
@@ -100,8 +88,8 @@ export default function Home() {
     <PageMeta title="automajorelle — Concession automobile à Marrakech" description="Découvrez les véhicules publiés par automajorelle à Marrakech, les solutions de financement, la reprise et les informations du showroom." image="https://files.manuscdn.com/user_upload_by_module/session_file/310519663936004290/oUDvfFqktvDNXfey.jpg" />
     <main className="home-page">
     <section className="hero">
-      <video key={showroomVideos[activeVideo]} ref={heroVideoRef} className="hero-video" autoPlay muted loop playsInline controls={false} disablePictureInPicture preload="auto" poster={SOURCE_MEDIA.facade} aria-hidden="true" tabIndex={-1}>
-        <source src={showroomVideos[activeVideo]} type="video/mp4" />
+      <video key={showroomStories[activeVideo].video} ref={heroVideoRef} className="hero-video" autoPlay muted loop playsInline controls={false} disablePictureInPicture preload="auto" poster={showroomStories[activeVideo].poster} aria-hidden="true" tabIndex={-1}>
+        <source src={showroomStories[activeVideo].video} type="video/mp4" />
       </video>
       <div className="container hero-inner"><div className="hero-copy">
         <span className="eyebrow eyebrow-light">SHOWROOM automajorelle · SIDI GHANEM</span>
@@ -120,7 +108,7 @@ export default function Home() {
     <section className="section section-vehicle-highlights"><div className="container">
       <div className="section-topline showroom-motion-heading"><SectionHeading eyebrow="AU SHOWROOM" title="Voir les véhicules en situation réelle." description="Ouvrez chaque séquence tournée au showroom pour découvrir l’ambiance, les lignes et les détails avant de préparer votre visite." /><Link className="link-arrow" href="/vehicules">Voir le stock disponible <ArrowRight size={16} /></Link></div>
       <HorizontalCarousel label="Séquences vidéo du showroom" className="showroom-motion-carousel" autoPlay={!activeDetail}>
-        {showroomStories.map((story, index) => <button type="button" className={`showroom-motion-card carousel-item ${index === activeVideo ? "active" : ""}`} key={story.title} onClick={() => { setActiveVideo(index); setActiveDetail({ kind: "video", title: story.title, video: showroomVideos[index], caption: `${story.text} Regardez cette séquence tournée sur place, puis contactez l’équipe pour préparer votre venue.` }); }} aria-label={`Ouvrir la vidéo ${story.title}`}><video muted loop playsInline autoPlay={index === activeVideo} poster={SOURCE_MEDIA.facade} preload={index === activeVideo ? "auto" : "metadata"}><source src={showroomVideos[index]} type="video/mp4" />Votre navigateur ne prend pas en charge la vidéo.</video><span className="showroom-motion-shade" /><span className="showroom-motion-copy"><b>{String(index + 1).padStart(2, "0")}</b><strong>{story.title}</strong><span>{story.text}</span><em>Voir la vidéo <ArrowRight size={13} /></em></span></button>)}
+        {showroomStories.map((story, index) => <button type="button" className={`showroom-motion-card carousel-item ${index === activeVideo ? "active" : ""}`} key={story.title} onClick={() => { setActiveVideo(index); setActiveDetail({ kind: "video", title: story.title, video: story.video, caption: `${story.text} Regardez cette séquence tournée sur place, puis contactez l’équipe pour préparer votre venue.` }); }} aria-label={`Ouvrir la vidéo ${story.title}`}><video muted loop playsInline autoPlay={index === activeVideo} poster={story.poster} preload={index === activeVideo ? "auto" : "metadata"}><source src={story.video} type="video/mp4" />Votre navigateur ne prend pas en charge la vidéo.</video><span className="showroom-motion-shade" /><span className="showroom-motion-copy"><b>{String(index + 1).padStart(2, "0")}</b><strong>{story.title}</strong><span>{story.text}</span><em>Voir la vidéo <ArrowRight size={13} /></em></span></button>)}
       </HorizontalCarousel>
     </div></section>
 
