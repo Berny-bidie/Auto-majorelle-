@@ -1,11 +1,11 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { Express, Request, Response } from "express";
+import { ADMIN_LOGIN_ID } from "../shared/adminLogin";
 
 const COOKIE = "automajorel_admin_session";
-const USERNAME = "automajorelle";
-// The environment variable is preferred in production. The fallback preserves the requested
-// single-admin setup when the project is run locally before Vercel secrets are configured.
-const configuredPassword = () => process.env.ADMIN_PASSWORD || "automajorelle2026";
+const USERNAME = ADMIN_LOGIN_ID;
+// Never fall back to a credential embedded in source code; configure this as a private server secret.
+const configuredPassword = () => process.env.ADMIN_PASSWORD || "";
 const secret = () => process.env.ADMIN_SESSION_SECRET || createHash("sha256").update(configuredPassword()).digest("hex");
 
 function hash(value: string) { return createHash("sha256").update(value).digest("hex"); }
@@ -33,7 +33,8 @@ export function attachAdminAuthRoutes(app: Express) {
   app.post("/api/admin/login", (req, res) => {
     const username = typeof req.body?.username === "string" ? req.body.username.trim().toLowerCase() : "";
     const password = typeof req.body?.password === "string" ? req.body.password : "";
-    if (username !== USERNAME || hash(password) !== hash(configuredPassword())) return res.status(401).json({ error: "Identifiant ou mot de passe incorrect." });
+    const adminPassword = configuredPassword();
+    if (!adminPassword || username !== USERNAME || hash(password) !== hash(adminPassword)) return res.status(401).json({ error: "Identifiant ou mot de passe incorrect." });
     setAdminCookie(res);
     return res.status(200).json({ ok: true, username: "AutoMajorel" });
   });

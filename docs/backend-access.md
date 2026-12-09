@@ -1,39 +1,21 @@
 # Accès backend — Auto Majorelle
 
-## Liens
+## Projet et administration
 
-- **Administration du site :** ouvrir la route `/admin` depuis l’aperçu Webdev ou le domaine publié.
-- **Utilisateurs Supabase :** https://supabase.com/dashboard/project/vbcwmymamzrnenyilhau/auth/users
-- **Projet Supabase :** https://supabase.com/dashboard/project/vbcwmymamzrnenyilhau
-- **E-mail exact à saisir :** `bidieberny1@gmail.com`
-- **Référence du projet :** `vbcwmymamzrnenyilhau`
-- **Région :** `eu-west-3`
+- **Site de production :** https://automajorel.vercel.app
+- **Administration :** https://automajorel.vercel.app/admin
+- **Gestion des véhicules :** https://automajorel.vercel.app/admin/vehicules
+- **Projet Supabase actif :** Auto Majorelle Production (`bnpvekfeaynurftkqsck`), https://supabase.com/dashboard/project/bnpvekfeaynurftkqsck
+- **Connexion :** identifiant `automajorelle` et mot de passe configuré côté serveur dans Vercel. La connexion n’utilise pas d’adresse e-mail Supabase Auth.
 
-## État vérifié le 16 novembre 2026
+## Configuration sécurisée
 
-Le projet Supabase `auto-majorel` est actif et sain. Les tables, les règles RLS, les fonctions et les opérations serveur sont connectées au site. Le compte `bidieberny1@gmail.com` a été retrouvé dans Supabase Auth et autorisé dans `public.admin_users` avec le rôle `admin`.
+Dans Vercel, définir `ADMIN_PASSWORD` comme variable **Sensitive** pour les environnements nécessaires (Production, Preview, Development). Ne jamais écrire sa valeur dans les fichiers du dépôt, les journaux ou le bundle frontend. Si cette variable est absente, le serveur refuse la connexion. `ADMIN_SESSION_SECRET` peut être défini avec une valeur aléatoire longue; lorsqu’il est absent, le serveur dérive la clé de signature du mot de passe administrateur.
 
-## Donner l’accès à un administrateur
+Les identifiants de connexion directs sont indépendants de Supabase Auth. Les rôles et mutations sont contrôlés côté backend au moyen d’un cookie de session `HttpOnly`, `SameSite=Lax` et `Secure` en production. Aucun compte Auth par e-mail ni insertion manuelle dans `public.admin_users` n’est requis pour cette architecture.
 
-1. Ouvrir [Supabase Authentication → Users](https://supabase.com/dashboard/project/vbcwmymamzrnenyilhau/auth/users).
-2. Utiliser le compte `bidieberny1@gmail.com`.
-3. Si le mot de passe est inconnu, sélectionner ce compte et lancer la réinitialisation du mot de passe depuis Supabase.
-4. Dans **SQL Editor**, exécuter cette requête uniquement pour un autre administrateur :
+## Sécurité et données
 
-```sql
-insert into public.admin_users (user_id, email, role)
-select id, email, 'admin'
-from auth.users
-where lower(email) = lower('ADRESSE_ADMINISTRATEUR')
-on conflict (user_id) do update
-set email = excluded.email, role = excluded.role;
-```
+La clé publishable Supabase est publique et doit rester protégée par les politiques RLS. Ne jamais placer une clé `service_role` dans le navigateur, dans une variable `VITE_*`, dans GitHub ou dans ce guide. Les secrets d’Edge Functions (dont `ALLOWED_ORIGINS`) sont configurés dans Supabase, pas dans les fichiers publics du dépôt.
 
-5. Ouvrir `/admin` et saisir `bidieberny1@gmail.com` avec le mot de passe défini dans Supabase.
-6. Vérifier les droits dans **Gestion du site**. Le rôle `admin` donne accès aux véhicules, marques, services, financement, articles, demandes et paramètres.
-
-Il n’existe pas d’inscription publique d’administrateur. Pour retirer un accès, supprimer la ligne correspondante de `public.admin_users` puis désactiver le compte dans **Authentication → Users**.
-
-## Sécurité
-
-La clé publishable peut être utilisée par le navigateur, mais elle ne donne pas de droits d’administration. Les opérations sensibles sont protégées par Supabase Auth, les contrôles serveur et RLS. Ne jamais placer une clé `service_role` dans le navigateur, dans une variable `VITE_*`, dans GitHub ou dans ce guide.
+Les annonces sont administrables sous **Véhicules**; chaque publication peut contenir jusqu’à six images. Avant d’appliquer une migration destructive, en particulier toute migration de réinitialisation ou de troncature, vérifier son SQL et l’état de la base, puis obtenir une autorisation explicite.

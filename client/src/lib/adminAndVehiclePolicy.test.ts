@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { ADMIN_AUTH_EMAIL, ADMIN_LOGIN_ID, resolveAdminLogin } from "@shared/adminLogin";
+import { ADMIN_LOGIN_ID, isAdminLogin } from "@shared/adminLogin";
 import { MAX_VEHICLE_IMAGES, parseVehicleImageUrls } from "@shared/vehicleImages";
 
 describe("admin login alias", () => {
-  it("resolves the configured username case-insensitively to the internal Auth email", () => {
-    expect(resolveAdminLogin("automajorelle")).toBe(ADMIN_AUTH_EMAIL);
-    expect(resolveAdminLogin("AutoMajorelle")).toBe(ADMIN_AUTH_EMAIL);
+  it("accepts only the configured username case-insensitively", () => {
+    expect(isAdminLogin("automajorelle")).toBe(true);
+    expect(isAdminLogin("AutoMajorelle")).toBe(true);
     expect(ADMIN_LOGIN_ID).toBe("automajorelle");
   });
 
-  it("rejects any other login without revealing the Auth email", () => {
-    expect(() => resolveAdminLogin("other@example.com")).toThrow("Identifiant ou mot de passe incorrect.");
+  it("rejects email addresses and other logins", () => {
+    expect(isAdminLogin("other@example.com")).toBe(false);
+    expect(isAdminLogin("automajorelle@example.com")).toBe(false);
   });
 });
 
