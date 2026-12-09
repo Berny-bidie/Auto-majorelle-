@@ -1,8 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { Database, Json } from "../shared/database.types";
-import { MAX_VEHICLE_IMAGES } from "../shared/vehicleImages";
-import { SITE_CONTACT, normalizeBrandName } from "../shared/siteData";
+import { SITE_CONTACT } from "../shared/siteData";
 import { supabasePublishableKey, supabaseUrl } from "./supabase";
 import type { TrpcContext } from "./_core/context";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
@@ -23,13 +22,12 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   financingAnnualRate: "",
   financingRateConfirmed: "false",
   financingRateSource: "",
-  internalAddressNote: "Adresse publique communiquée par l’entreprise : utilisez la même adresse sur les pages et les liens d’itinéraire.",
+  internalAddressNote: "Adresse Alfa 2000 choisie par l’entreprise. Ne pas copier le Place ID de la fiche Sidi Ghanem.",
 };
 const settingPublicKeys = new Set(["businessName", "phone", "phoneRaw", "secondaryPhone", "secondaryPhoneRaw", "whatsapp", "email", "address", "hours", "instagramUrl", "facebookUrl", "tiktokUrl"]);
 const vehicleSelect = "id,brand_id,slug,model,year,price_dh,mileage_km,fuel,transmission,power_cv,category,description,equipment,images,availability,published,featured,warranty_note,published_at,created_at,updated_at,brands(name)";
 
-function failDb(error: { code?: string; message?: string } | null | undefined): never {
-  console.error("[supabase-query-error]", { code: error?.code ?? "unknown", message: (error?.message ?? "unknown").slice(0, 180) });
+function failDb(error: { code?: string } | null | undefined): never {
   const code = error?.code === "23505" ? "CONFLICT" : error?.code === "23503" || error?.code === "23514" ? "BAD_REQUEST" : error?.code === "42501" ? "FORBIDDEN" : "INTERNAL_SERVER_ERROR";
   const message = code === "CONFLICT" ? "Cette valeur existe déjà." : code === "BAD_REQUEST" ? "Les données ne respectent pas les règles métier." : code === "FORBIDDEN" ? "Opération non autorisée." : "La base de données est temporairement indisponible.";
   throw new TRPCError({ code, message });
@@ -66,15 +64,6 @@ async function readSettings(ctx: TrpcContext, includePrivate = false) {
   if (error) failDb(error);
   const values = Object.fromEntries((data ?? []).map(row => [row.key, row.value]));
   const merged = { ...DEFAULT_SETTINGS, ...values };
-  merged.businessName = normalizeBrandName(values.businessName);
-  const configuredAddress = typeof values.address === "string" ? values.address.trim() : "";
-  if (configuredAddress && configuredAddress !== SITE_CONTACT.address && /Quartier industriel Sidi Ghanem 127/i.test(configuredAddress)) {
-    merged.address = SITE_CONTACT.address;
-  }
-  const internalAddressNote = typeof values.internalAddressNote === "string" ? values.internalAddressNote : "";
-  if (/Adresse relevée sur la fiche Google Maps/i.test(internalAddressNote)) {
-    merged.internalAddressNote = DEFAULT_SETTINGS.internalAddressNote;
-  }
   if (!includePrivate) {
     delete merged.internalAddressNote;
     const rateConfirmed = values.financingRateConfirmed === "true" && Boolean(values.financingRateSource?.trim()) && Boolean(values.financingAnnualRate?.trim());
@@ -125,7 +114,19 @@ async function findBrand(ctx: TrpcContext, name: string) {
   return data.id;
 }
 
-const vehicleFields = z.object({ slug: z.string().trim().min(2).max(140).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), brand: z.string().trim().min(1).max(80), model: z.string().trim().min(1).max(120), year: z.number().int().min(1950).max(2100), priceDh: z.number().int().min(0).max(100_000_000), mileageKm: z.number().int().min(0).max(2_000_000), fuel: z.string().trim().min(1).max(40), transmission: z.string().trim().min(1).max(40), powerCv: z.number().int().min(0).max(3000).nullable(), category: z.string().trim().min(1).max(60), description: z.string().trim().min(10).max(10000), equipment: z.array(z.string().trim().min(1).max(100)).max(50), images: z.array(z.string().trim().max(1000)).max(MAX_VEHICLE_IMAGES), availability: z.enum(["available", "reserved", "sold"]), published: z.boolean(), featured: z.boolean(), warrantyNote: z.string().trim().max(300).nullable() });
+function makeVehicleSlug(brand: string, model: string, year: number) {
+  return `${brand}-${model}-${year}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 130) || `vehicule-${year}`;
+}
+
+async function uniqueVehicleSlug(ctx: TrpcContext, requested: string | undefined, brand: string, model: string, year: number, currentId?: number) {
+  const base = requested?.trim() || makeVehicleSlug(brand, model, year);
+  const { data, error } = await ctx.supabase.from("vehicles").select("id").eq("slug", base).maybeSingle();
+  if (error) failDb(error);
+  if (!data || data.id === currentId) return base;
+  return `${base.slice(0, 128)}-${Date.now().toString(36).slice(-6)}`;
+}
+
+const vehicleFields = z.object({ slug: z.string().trim().max(140).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional().or(z.literal("")), brand: z.string().trim().min(1).max(80), model: z.string().trim().min(1).max(120), year: z.number().int().min(1950).max(2100), priceDh: z.number().int().min(0).max(100_000_000), mileageKm: z.number().int().min(0).max(2_000_000), fuel: z.string().trim().min(1).max(40), transmission: z.string().trim().min(1).max(40), powerCv: z.number().int().min(0).max(3000).nullable(), category: z.string().trim().min(1).max(60), description: z.string().trim().min(10).max(10000), equipment: z.array(z.string().trim().min(1).max(100)).max(50), images: z.array(z.string().trim().max(1000)).max(12), availability: z.enum(["available", "reserved", "sold"]), published: z.boolean(), featured: z.boolean(), warrantyNote: z.string().trim().max(300).nullable() });
 const postFields = z.object({ slug: z.string().trim().min(2).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), title: z.string().trim().min(4).max(220), category: z.string().trim().min(1).max(80), excerpt: z.string().trim().min(10).max(1000), body: z.string().trim().min(30).max(12000), imageUrl: z.string().trim().max(1000), author: z.string().trim().max(120).nullable(), readingMinutes: z.number().int().min(1).max(120), status: z.enum(["draft", "published"]), reviewNotes: z.string().trim().max(4000).nullable() });
 const brandFields = z.object({ slug: z.string().trim().min(2).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), name: z.string().trim().min(1).max(80), logoUrl: z.string().trim().max(1000), officialUrl: z.string().trim().max(500).url().or(z.literal("")), officialRegion: z.enum(["Maroc", "International"]).nullable(), description: z.string().trim().max(1000), displayOrder: z.number().int().min(0).max(10000), active: z.boolean() });
 const serviceFields = z.object({ slug: z.string().trim().min(2).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), name: z.string().trim().min(1).max(120), description: z.string().trim().max(4000), imageUrl: z.string().trim().max(1000).nullable(), icon: z.enum(["car-front", "handshake", "search", "wrench", "shield-check", "message-circle"]), ctaLabel: z.string().trim().min(1).max(80), ctaUrl: z.string().trim().min(1).max(300), displayOrder: z.number().int().min(0).max(10000), active: z.boolean(), published: z.boolean() });
@@ -195,7 +196,7 @@ export const automajorelRouter = router({
       rejectBot(input.website); limitPublic(ctx, "contact", 10);
       return saveLead(ctx, { submission_id: input.submissionId, type: input.kind, name: input.name, email: input.email || null, phone: input.phone, vehicle_slug: input.vehicleSlug || null, message: input.message, details: { consent: input.consent } });
     }),
-    financing: publicProcedure.input(z.object({ ...leadBase, vehiclePrice: z.number().int().positive().max(100_000_000), downPayment: z.number().int().min(0).max(100_000_000), termMonths: z.number().int().min(6).max(120).nullable(), annualRate: z.number().min(0).max(40).nullable() }).refine((input) => input.downPayment <= input.vehiclePrice, { message: "L’apport ne peut pas dépasser le prix du véhicule.", path: ["downPayment"] })).mutation(async ({ ctx, input }) => {
+    financing: publicProcedure.input(z.object({ ...leadBase, vehiclePrice: z.number().int().min(0).max(100_000_000), downPayment: z.number().int().min(0).max(100_000_000), termMonths: z.number().int().min(6).max(120), annualRate: z.number().min(0).max(40).nullable() })).mutation(async ({ ctx, input }) => {
       rejectBot(input.website); limitPublic(ctx, "financing", 8);
       return saveLead(ctx, { submission_id: input.submissionId, type: "financing", name: input.name, email: input.email || null, phone: input.phone, message: input.message, details: { vehiclePrice: input.vehiclePrice, downPayment: input.downPayment, termMonths: input.termMonths, annualRate: input.annualRate, consent: input.consent } });
     }),
@@ -233,7 +234,6 @@ export const automajorelRouter = router({
       if (rateConfirmed && (!rate || !Number.isFinite(Number(rate)) || Number(rate) < 0 || Number(rate) > 40)) throw new TRPCError({ code: "BAD_REQUEST", message: "Un taux confirmé entre 0 et 40 % et sa source sont requis." });
       const rows = Object.entries(input).filter(([key]) => allowed.has(key)).map(([key, original]) => {
         let value = original;
-        if (key === "businessName") value = normalizeBrandName(value);
         if (key === "financingAnnualRate") value = rateConfirmed ? rate : "";
         if (key === "financingRateConfirmed") value = rateConfirmed ? "true" : "false";
         const confirmedRateKeys = ["financingAnnualRate", "financingRateConfirmed", "financingRateSource"];
@@ -251,14 +251,16 @@ export const automajorelRouter = router({
     }),
     createVehicle: adminProcedure.input(vehicleFields).mutation(async ({ ctx, input }) => {
       const brandId = await findBrand(ctx, input.brand);
-      const { data, error } = await ctx.supabase.from("vehicles").insert({ brand_id: brandId, slug: input.slug, model: input.model, year: input.year, price_dh: input.priceDh, mileage_km: input.mileageKm, fuel: input.fuel, transmission: input.transmission, power_cv: input.powerCv, category: input.category, description: input.description, equipment: input.equipment, images: input.images, availability: input.availability, published: input.published, featured: input.featured, warranty_note: input.warrantyNote, published_at: input.published ? new Date().toISOString() : null }).select("id").single();
+      const slug = await uniqueVehicleSlug(ctx, input.slug, input.brand, input.model, input.year);
+      const { data, error } = await ctx.supabase.from("vehicles").insert({ brand_id: brandId, slug, model: input.model, year: input.year, price_dh: input.priceDh, mileage_km: input.mileageKm, fuel: input.fuel, transmission: input.transmission, power_cv: input.powerCv, category: input.category, description: input.description, equipment: input.equipment, images: input.images, availability: input.availability, published: input.published, featured: input.featured, warranty_note: input.warrantyNote, published_at: input.published ? new Date().toISOString() : null }).select("id").single();
       if (error) failDb(error);
       return { id: data.id };
     }),
     updateVehicle: adminProcedure.input(z.object({ id: z.number().int().positive(), ...vehicleFields.shape })).mutation(async ({ ctx, input }) => {
       const brandId = await findBrand(ctx, input.brand);
       const { id, ...value } = input;
-      const { error } = await ctx.supabase.from("vehicles").update({ brand_id: brandId, slug: value.slug, model: value.model, year: value.year, price_dh: value.priceDh, mileage_km: value.mileageKm, fuel: value.fuel, transmission: value.transmission, power_cv: value.powerCv, category: value.category, description: value.description, equipment: value.equipment, images: value.images, availability: value.availability, published: value.published, featured: value.featured, warranty_note: value.warrantyNote, published_at: value.published ? new Date().toISOString() : null }).eq("id", id);
+      const slug = await uniqueVehicleSlug(ctx, value.slug, value.brand, value.model, value.year, id);
+      const { error } = await ctx.supabase.from("vehicles").update({ brand_id: brandId, slug, model: value.model, year: value.year, price_dh: value.priceDh, mileage_km: value.mileageKm, fuel: value.fuel, transmission: value.transmission, power_cv: value.powerCv, category: value.category, description: value.description, equipment: value.equipment, images: value.images, availability: value.availability, published: value.published, featured: value.featured, warranty_note: value.warrantyNote, published_at: value.published ? new Date().toISOString() : null }).eq("id", id);
       if (error) failDb(error);
       return { success: true } as const;
     }),
