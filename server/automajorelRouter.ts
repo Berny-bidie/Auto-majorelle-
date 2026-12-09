@@ -100,11 +100,29 @@ function imageBytes(dataUrl: string) {
   if (!valid) throw new TRPCError({ code: "BAD_REQUEST", message: "Le contenu du fichier ne correspond pas au format annoncé." });
   return { bytes, contentType, extension: contentType === "image/jpeg" ? "jpg" : contentType.slice("image/".length) };
 }
+function imageUploadLogMetadata(dataUrl: string, prefix: string) {
+  const header = /^data:(image\/(?:jpeg|png|webp));base64,/.exec(dataUrl);
+  const encodedCharacters = Math.max(0, dataUrl.length - (header?.[0].length ?? 0));
+  return { prefix, declaredContentType: header?.[1] ?? "unsupported", encodedCharacters, estimatedBytes: Math.floor(encodedCharacters * 3 / 4) };
+}
 async function uploadPublicImage(ctx: TrpcContext, dataUrl: string, prefix: string) {
   const { bytes, contentType, extension } = imageBytes(dataUrl);
   const path = `${prefix}/${new Date().toISOString().slice(0,10)}/${crypto.randomUUID()}.${extension}`;
   const { error } = await ctx.supabase.storage.from("public-media").upload(path, bytes, { contentType, cacheControl: "31536000", upsert: false });
-  if (error) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Le fichier n’a pas pu être stocké." });
+  if (error) {
+    const details = error as unknown as { code?: unknown; name?: unknown; message?: unknown; status?: unknown; statusCode?: unknown };
+    console.error("[image-upload] storage_error", {
+      prefix,
+      contentType,
+      byteLength: bytes.length,
+      code: typeof details.code === "string" ? details.code : undefined,
+      status: typeof details.status === "number" ? details.status : undefined,
+      statusCode: typeof details.statusCode === "string" ? details.statusCode : undefined,
+      errorName: typeof details.name === "string" ? details.name : undefined,
+      message: typeof details.message === "string" ? details.message.slice(0, 300) : undefined,
+    });
+    throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Le stockage de la photo est indisponible. Réessayez ou contactez l’administrateur." });
+  }
   return ctx.supabase.storage.from("public-media").getPublicUrl(path).data.publicUrl;
 }
 async function findBrand(ctx: TrpcContext, name: string) {
@@ -315,7 +333,14 @@ export const automajorelRouter = router({
       if (error) failDb(error);
       return { success: true } as const;
     }),
-    uploadImage: adminProcedure.input(z.object({ dataUrl: z.string().max(7_100_000), prefix: z.enum(["vehicles", "brands", "services", "blog", "partners"]).default("vehicles") })).mutation(async ({ ctx, input }) => ({ url: await uploadPublicImage(ctx, input.dataUrl, input.prefix) })),
+    uploadImage: adminProcedure.input(z.object({ dataUrl: z.string().max(7_100_000), prefix: z.enum(["vehicles", "brands", "services", "blog", "partners"]).default("vehicles") })).mutation(async ({ ctx, input }) => {
+      const metadata = imageUploadLogMetadata(input.dataUrl, input.prefix);
+      const startedAt = Date.now();
+      console.info("[image-upload] request", metadata);
+      const url = await uploadPublicImage(ctx, input.dataUrl, input.prefix);
+      console.info("[image-upload] success", { ...metadata, durationMs: Date.now() - startedAt });
+      return { url };
+    }),
     posts: adminProcedure.query(async ({ ctx }) => {
       const { data, error } = await ctx.supabase.from("blog_posts").select("id,slug,title,category,excerpt,body,image_url,author,reading_minutes,source_date,status,review_notes,published_at,created_at,updated_at").order("created_at", { ascending: false }).limit(500);
       if (error) failDb(error);

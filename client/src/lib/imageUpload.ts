@@ -23,6 +23,18 @@ export async function uploadImagesSequentially<T>(
   return urls;
 }
 
+export function describeImageUploadError(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  const normalized = message.toLowerCase();
+  if (/\b413\b|payload too large|request entity too large|request body.{0,20}large/.test(normalized)) {
+    return "La requête d’import dépasse la limite du serveur. Choisissez une photo plus légère, puis réessayez.";
+  }
+  if (/failed to fetch|networkerror|fetch failed|network request failed/.test(normalized)) {
+    return "L’API n’a pas pu être jointe. Vérifiez la connexion puis réessayez.";
+  }
+  return message || "Le téléversement de la photo a échoué.";
+}
+
 export function getScaledImageDimensions(width: number, height: number, maxDimension = MAX_IMAGE_DIMENSION) {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || maxDimension <= 0) {
     throw new RangeError("Dimensions d’image invalides.");

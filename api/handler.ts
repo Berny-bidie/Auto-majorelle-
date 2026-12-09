@@ -29,7 +29,20 @@ app.get("/api/supabase-check", async (_req, res) => {
   }
 });
 attachAdminAuthRoutes(app);
-app.use("/api/trpc", createExpressMiddleware({ router: appRouter, createContext }));
+app.use("/api/trpc", createExpressMiddleware({
+  router: appRouter,
+  createContext,
+  onError({ error, path, type }) {
+    if (path !== "automajorel.admin.uploadImage") return;
+    console.error("[api] uploadImage failed", {
+      path,
+      type,
+      code: error.code,
+      errorName: error.name,
+      message: error.message.slice(0, 300),
+    });
+  },
+}));
 
 export default async function handler(req: express.Request, res: express.Response) {
   await new Promise<void>((resolve, reject) => {

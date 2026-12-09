@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendImageUrl, getScaledImageDimensions, MAX_IMAGE_DIMENSION, MAX_INLINE_IMAGE_BYTES, uploadImagesSequentially } from "./imageUpload";
+import { appendImageUrl, describeImageUploadError, getScaledImageDimensions, MAX_IMAGE_DIMENSION, MAX_INLINE_IMAGE_BYTES, uploadImagesSequentially } from "./imageUpload";
 
 describe("image upload sizing", () => {
   it("scales landscape images below the configured long-edge limit", () => {
@@ -17,6 +17,21 @@ describe("image upload sizing", () => {
 
   it("keeps the inline request payload budget below the serverless request cap", () => {
     expect(MAX_INLINE_IMAGE_BYTES).toBe(2_800_000);
+  });
+
+  it("explains an HTTP 413 as an oversized import request", () => {
+    expect(describeImageUploadError(new Error("HTTP 413 Payload Too Large")))
+      .toContain("limite du serveur");
+  });
+
+  it("preserves validation and storage messages returned by the API", () => {
+    expect(describeImageUploadError(new Error("Le contenu du fichier ne correspond pas au format annoncé.")))
+      .toBe("Le contenu du fichier ne correspond pas au format annoncé.");
+  });
+
+  it("explains network failures without hiding the upload error", () => {
+    expect(describeImageUploadError(new Error("Failed to fetch")))
+      .toContain("L’API n’a pas pu être jointe");
   });
 
   it("rejects invalid dimensions", () => {
