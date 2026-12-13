@@ -5,6 +5,9 @@
   "outputDirectory": "dist/public",
   "rewrites": [
     { "source": "/healthz", "destination": "/api/healthz" },
-    { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
+    { "source": "/vehicules/:slug", "destination": "/index.html" },
+    { "source": "/blog/:slug", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" }
   ]
 }
