@@ -38,7 +38,7 @@ export function InventoryPage() {
   const change = (key: keyof typeof emptyFilters) => (event: React.ChangeEvent<HTMLInputElement|HTMLSelectElement>) => setDraft(current => ({ ...current, [key]: event.target.value }));
 
   return <>
-    <PageMeta title="Véhicules d’occasion à Marrakech — automajorelle" description="Recherchez les véhicules publiés par automajorelle à Marrakech et filtrez par marque, budget, catégorie, motorisation, année, kilométrage et transmission." />
+    <PageMeta title="Voitures d’occasion au Maroc — Stock automajorelle à Marrakech" description="Recherchez les voitures d’occasion publiées par automajorelle au Maroc depuis Marrakech et filtrez par marque, budget, catégorie, motorisation, année, kilométrage et transmission." />
     <PageIntro eyebrow="NOS VÉHICULES" title="Le prochain véhicule se trouve peut-être ici." intro="Parcourez les annonces actuellement publiées. Chaque fiche rassemble les informations disponibles et permet de demander un complément." />
     <section className="page-content"><div className="container">
       <form className="filter-panel" onSubmit={submit}>
@@ -77,7 +77,7 @@ export function VehicleDetailPage() {
   }[locale];
   const title = `${car.brand} ${car.model} ${car.year} — automajorelle`;
   return <>
-    <PageMeta title={title} description={`${car.brand} ${car.model} ${car.year} à Marrakech. ${car.mileageKm.toLocaleString("fr-MA")} km, ${car.fuel}, ${car.transmission}. Prix ${car.priceDh.toLocaleString("fr-MA")} DH. Contactez automajorelle.`} type="article" image={car.images[0]} />
+    <PageMeta title={`${car.brand} ${car.model} ${car.year} — Voiture d’occasion au Maroc`} description={`${car.brand} ${car.model} ${car.year}, voiture d’occasion proposée par automajorelle à Marrakech au Maroc. ${car.mileageKm.toLocaleString("fr-MA")} km, ${car.fuel}, ${car.transmission}. Prix ${car.priceDh.toLocaleString("fr-MA")} DH. Contactez automajorelle.`} type="article" image={car.images[0]} />
     <section className="page-intro"><div className="container"><div className="breadcrumb"><a href="/">Accueil</a> / <a href="/vehicules">Véhicules</a> / {car.brand} {car.model}</div><span className="eyebrow">FICHE VÉHICULE · MARRAKECH</span><h1>{car.brand} {car.model}</h1><p>Informations de cette annonce publiée par automajorelle.</p></div></section>
     <section className="page-content"><div className="container vehicle-detail-grid">
       <div><Gallery images={car.images} alt={`${car.brand} ${car.model} à Marrakech`} /><div className="prose" style={{ marginTop: 26 }}><h2>À propos du véhicule</h2><p>{description ?? localizedCopy.description}</p>{equipment.length>0&&<><h3>Équipements</h3><ul>{equipment.map(item=><li key={item}>{item}</li>)}</ul></>}{untranslatedEquipment&&<p>{localizedCopy.equipmentMissing}</p>}{car.warrantyNote&&<p><strong>Garantie :</strong> {warrantyNote ?? localizedCopy.warrantyMissing}</p>}</div></div>
@@ -94,5 +94,5 @@ function Gallery({ images, alt }: { images: string[]; alt: string }) {
   if (!images.length) return <div className="empty-inventory"><div><h3>Photos à venir</h3><p>Contactez le showroom pour recevoir les visuels du véhicule.</p></div></div>;
   const safeActive = Math.min(active, images.length - 1);
   const markFailed = (index: number) => setFailed(current => { const next = new Set(current); next.add(index); return next; });
-  return <div className="gallery"><div className="gallery-main">{failed.has(safeActive) ? <div className="vehicle-image-empty">Photo indisponible<br /><small>Contactez le showroom pour recevoir les visuels.</small></div> : <img src={images[safeActive]} alt={alt} onError={() => markFailed(safeActive)} />}</div><div className="gallery-thumbs" aria-label="Galerie photos">{images.map((image,index)=><button type="button" key={`${image}-${index}`} className={index===safeActive?"active":""} aria-current={index===safeActive ? "true" : undefined} onClick={()=>setActive(index)} aria-label={`Voir la photo ${index+1}`}>{failed.has(index) ? <span className="vehicle-thumb-empty">Indisponible</span> : <img src={image} alt="" onError={() => markFailed(index)} />}</button>)}</div></div>;
+  return <div className="gallery"><div className="gallery-main">{failed.has(safeActive) ? <div className="vehicle-image-empty">Photo indisponible<br /><small>Contactez le showroom pour recevoir les visuels.</small></div> : <img src={images[safeActive]} alt={alt} onError={() => markFailed(safeActive)} />}</div><div className="gallery-thumbs" aria-label="Galerie photos">{images.map((image,index)=><button type="button" key={`${image}-${index}`} className={index===safeActive?"active":""} aria-current={index===safeActive ? "true" : undefined} onClick={()=>setActive(index)} aria-label={`Voir la photo ${index+1} — ${alt}`}>{failed.has(index) ? <span className="vehicle-thumb-empty">Indisponible</span> : <img src={image} alt={`${alt} — photo ${index + 1}`} onError={() => markFailed(index)} />}</button>)}</div></div>;
 }

@@ -54,7 +54,7 @@ function PageMeta({ title, description, image, noindex = false, type = "website"
     const canonicalOrigin = "https://automajorelle.ma";
     const canonicalUrl = `${canonicalOrigin}${window.location.pathname === "/" ? "/" : window.location.pathname}`;
     const imageUrl = absoluteUrl(image ?? "/assets/showroom/majorelle-auto-facade.jpg", canonicalOrigin);
-    const defaultKeywords = ["used cars Marrakech", "car dealership Marrakech", "automobile showroom Marrakech", "car trade-in Marrakech", "car financing Morocco", "Auto Majorelle"];
+    const defaultKeywords = ["voiture d’occasion au Maroc", "voiture occasion Maroc", "voiture occasion Marrakech", "concessionnaire automobile Maroc", "showroom automobile Marrakech", "reprise voiture Maroc", "financement voiture Maroc", "SUV occasion Maroc", "citadine occasion Maroc", "berline occasion Maroc", "voiture premium Maroc", "Auto Majorelle"];
     document.title = localizedTitle;
     setMeta('meta[name="description"]', "name", "description", localizedDescription);
     setMeta('meta[name="robots"]', "name", "robots", noindex ? "noindex,nofollow" : "index,follow");
