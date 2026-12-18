@@ -4,6 +4,13 @@ export const translations: Record<Locale, Record<string, string>> = {
   "fr": {
   },
   "en": {
+    "Une sélection présentée au showroom": "A selection presented in the showroom",
+    "Découvrez les véhicules présentés sur place à Sidi Ghanem, après confirmation de votre passage.": "Discover the vehicles presented at Sidi Ghanem after confirming your visit.",
+    "SUV présenté dans le showroom automajorelle à Marrakech": "SUV presented in the automajorelle showroom in Marrakech",
+    "La sélection": "The selection",
+    "Détail intérieur d’un véhicule présenté chez automajorelle": "Interior detail of a vehicle presented by automajorelle",
+    "Les détails": "The details",
+    "Véhicule blanc présenté au showroom automajorelle": "White vehicle presented at the automajorelle showroom",
     "Marrakech · Showroom automobile": "Marrakech · Car showroom",
     "automajorelle — Accueil": "automajorelle — Home",
     "automajorelle": "automajorelle",
@@ -1066,6 +1073,13 @@ export const translations: Record<Locale, Record<string, string>> = {
     "Visiter le showroom": "Visit the showroom",
   },
   "ar": {
+    "Une sélection présentée au showroom": "مجموعة مختارة معروضة في صالة العرض",
+    "Découvrez les véhicules présentés sur place à Sidi Ghanem, après confirmation de votre passage.": "اكتشف السيارات المعروضة في سيدي غانم بعد تأكيد زيارتك.",
+    "SUV présenté dans le showroom automajorelle à Marrakech": "سيارة SUV معروضة في صالة automajorelle بمراكش",
+    "La sélection": "المجموعة المختارة",
+    "Détail intérieur d’un véhicule présenté chez automajorelle": "تفصيل داخلي لسيارة معروضة لدى automajorelle",
+    "Les détails": "التفاصيل",
+    "Véhicule blanc présenté au showroom automajorelle": "سيارة بيضاء معروضة في صالة automajorelle",
     "Marrakech · Showroom automobile": "مراكش · معرض سيارات",
     "automajorelle — Accueil": "automajorelle — الرئيسية",
     "automajorelle": "automajorelle",

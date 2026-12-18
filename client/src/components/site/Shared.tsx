@@ -29,7 +29,7 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
 export function WhatsAppLink({ children, message, className = "button button-whatsapp" }: { children: ReactNode; message?: string; className?: string }) {
   const contact = useSiteSettings(); const { locale } = useLanguage();
   const query = encodeURIComponent(translateText(message || "Bonjour automajorelle, je souhaite obtenir des informations.", locale));
-  return <a className={className} href={`https://wa.me/${contact.whatsapp}?text=${query}`} target="_blank" rel="noreferrer"><WhatsAppMark /> {children}</a>;
+  return <a className={className} href={`https://wa.me/${contact.whatsapp}?text=${query}`} target="_blank" rel="noopener noreferrer"><WhatsAppMark /> {children}</a>;
 }
 
 export function PrimaryLink({ href, children, className = "button button-dark" }: { href: string; children: ReactNode; className?: string }) {

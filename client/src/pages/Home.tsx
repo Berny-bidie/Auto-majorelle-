@@ -6,7 +6,7 @@ import { ContactBand, Reveal, SectionHeading, WhatsAppLink } from "@/components/
 import HorizontalCarousel from "@/components/site/HorizontalCarousel";
 import VehicleCard from "@/components/site/VehicleCard";
 import HomeDetailDialog, { type HomeDetail } from "@/components/site/HomeDetailDialog";
-import { GOOGLE_REVIEW_SNAPSHOT, GOOGLE_REVIEWS, SITE_CONTACT, SOURCE_MEDIA } from "@shared/siteData";
+import { DRIVE_SHOWROOM_MEDIA, GOOGLE_REVIEW_SNAPSHOT, GOOGLE_REVIEWS, SITE_CONTACT, SOURCE_MEDIA } from "@shared/siteData";
 import { trpc } from "@/lib/trpc";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { useLanguage } from "@/lib/i18n";
@@ -31,16 +31,16 @@ const exploreCards = [
 ];
 
 const whyCards = [
-  { eyebrow: "TRANSPARENCE", title: "Des informations lisibles", text: "Chaque annonce rassemble les éléments disponibles et vous invite à demander un complément si nécessaire.", image: SOURCE_MEDIA.showroomInterior },
-  { eyebrow: "DÉTAILS", title: "Regarder la voiture en vrai", text: "Les photos donnent un premier aperçu ; la visite permet de vérifier les détails et de poser les bonnes questions.", image: SOURCE_MEDIA.porscheInterior },
-  { eyebrow: "ACCOMPAGNEMENT", title: "Un échange au cas par cas", text: "Reprise et financement sont étudiés selon votre véhicule, votre recherche et les conditions confirmées.", image: SOURCE_MEDIA.rangeInterior },
-  { eyebrow: "MARRAKECH", title: "Showroom à Sidi Ghanem", text: "Retrouvez l’équipe au showroom de Sidi Ghanem, après confirmation de votre passage.", image: SOURCE_MEDIA.facade },
+  { eyebrow: "TRANSPARENCE", title: "Des informations lisibles", text: "Chaque annonce rassemble les éléments disponibles et vous invite à demander un complément si nécessaire.", image: DRIVE_SHOWROOM_MEDIA.exteriorDetail },
+  { eyebrow: "DÉTAILS", title: "Regarder la voiture en vrai", text: "Les photos donnent un premier aperçu ; la visite permet de vérifier les détails et de poser les bonnes questions.", image: DRIVE_SHOWROOM_MEDIA.premiumInterior },
+  { eyebrow: "ACCOMPAGNEMENT", title: "Un échange au cas par cas", text: "Reprise et financement sont étudiés selon votre véhicule, votre recherche et les conditions confirmées.", image: DRIVE_SHOWROOM_MEDIA.suvFront },
+  { eyebrow: "MARRAKECH", title: "Une sélection présentée au showroom", text: "Découvrez les véhicules présentés sur place à Sidi Ghanem, après confirmation de votre passage.", image: DRIVE_SHOWROOM_MEDIA.sedanShowroom },
 ];
 
 const marrakechEditorial = [
-  { image: SOURCE_MEDIA.facade, alt: "Façade du showroom automajorelle à Marrakech", label: "Le showroom" },
-  { image: SOURCE_MEDIA.showroomInterior, alt: "Intérieur du showroom automajorelle", label: "Sur place" },
-  { image: SOURCE_MEDIA.showroomRear, alt: "Véhicule présenté chez automajorelle", label: "Sélection" },
+  { image: DRIVE_SHOWROOM_MEDIA.suvRear, alt: "SUV présenté dans le showroom automajorelle à Marrakech", label: "La sélection" },
+  { image: DRIVE_SHOWROOM_MEDIA.dashboardDetail, alt: "Détail intérieur d’un véhicule présenté chez automajorelle", label: "Les détails" },
+  { image: DRIVE_SHOWROOM_MEDIA.whiteVehicleRear, alt: "Véhicule blanc présenté au showroom automajorelle", label: "Sur place" },
 ];
 
 export default function Home() {
@@ -103,9 +103,9 @@ export default function Home() {
     </section>
 
     <section className="trust-strip" aria-label="Points de contact automajorelle"><div className="container trust-strip-inner">
-      <a className="trust-item" href={contact.mapsDirectionsUrl} target="_blank" rel="noreferrer"><span className="trust-label">SHOWROOM</span><b>Sidi Ghanem · Marrakech <ArrowRight size={12} /></b></a>
+      <a className="trust-item" href={contact.mapsDirectionsUrl} target="_blank" rel="noopener noreferrer"><span className="trust-label">SHOWROOM</span><b>Sidi Ghanem · Marrakech <ArrowRight size={12} /></b></a>
       <div className="trust-item"><span className="trust-label">HORAIRES</span><b>{contact.hours}</b></div>
-      <a className="trust-item trust-item-rating" href={SITE_CONTACT.googleProfileUrl} target="_blank" rel="noreferrer"><span className="trust-label">AVIS GOOGLE</span><b><span className="trust-stars">★★★★★</span> {snapshotRating} · {GOOGLE_REVIEW_SNAPSHOT.count}</b></a>
+      <a className="trust-item trust-item-rating" href={SITE_CONTACT.googleProfileUrl} target="_blank" rel="noopener noreferrer"><span className="trust-label">AVIS GOOGLE</span><b><span className="trust-stars">★★★★★</span> {snapshotRating} · {GOOGLE_REVIEW_SNAPSHOT.count}</b></a>
     </div></section>
 
     <section className="section section-vehicle-highlights"><div className="container">
@@ -147,7 +147,7 @@ export default function Home() {
     </div></section>
 
     <section className="section"><div className="container">
-      <div className="section-topline"><SectionHeading eyebrow="AVIS GOOGLE" title="Les mots de nos clients" description="Avis publiés sur la fiche Google d’automajorelle; consultez la fiche pour les informations à jour." /><a className="link-arrow" href={SITE_CONTACT.googleProfileUrl} target="_blank" rel="noreferrer">Tous les avis Google <ArrowRight size={16} /></a></div>
+      <div className="section-topline"><SectionHeading eyebrow="AVIS GOOGLE" title="Les mots de nos clients" description="Avis publiés sur la fiche Google d’automajorelle; consultez la fiche pour les informations à jour." /><a className="link-arrow" href={SITE_CONTACT.googleProfileUrl} target="_blank" rel="noopener noreferrer">Tous les avis Google <ArrowRight size={16} /></a></div>
       <div className="review-summary"><strong className="review-score">{snapshotRating}</strong><span className="review-stars" aria-label="5 étoiles sur 5">★★★★★</span><span className="review-source">{snapshotText}<br />{snapshotNote}</span></div>
       <div className="review-proof-rail" aria-label="Repères des avis clients"><div><strong>49</strong><span>Avis relevés</span></div><div><strong>5/5</strong><span>Étoiles affichées</span></div><div><strong>Google</strong><span>Source consultable</span></div></div>
       <HorizontalCarousel label="Avis clients" className="review-carousel" autoPlay>

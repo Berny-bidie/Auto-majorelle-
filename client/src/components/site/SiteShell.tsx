@@ -33,7 +33,7 @@ export function SiteFooter() {
       <div><h3>Découvrir</h3><Link href="/vehicules">Nos véhicules</Link><Link href="/services">Nos services</Link><Link href="/financement">Financement</Link><Link href="/reprise">Reprise</Link></div>
       <div><h3>automajorelle</h3><Link href="/blog">Conseils & actualités</Link><Link href="/a-propos">À propos</Link><Link href="/contact">Contact</Link><Link href="/garanties">Garanties</Link></div>
     </nav>
-    <div className="footer-contact"><h3>Nous trouver</h3><a href={`tel:${contact.phoneRaw}`}>{contact.phone}</a><a href={`mailto:${contact.email}`}>{contact.email}</a><p>{contact.address}</p><a className="footer-map-link" href={contact.mapsDirectionsUrl} target="_blank" rel="noreferrer">Itinéraire Google Maps ↗</a></div>
+    <div className="footer-contact"><h3>Nous trouver</h3><a href={`tel:${contact.phoneRaw}`}>{contact.phone}</a><a href={`mailto:${contact.email}`}>{contact.email}</a><p>{contact.address}</p><a className="footer-map-link" href={contact.mapsDirectionsUrl} target="_blank" rel="noopener noreferrer">Itinéraire Google Maps ↗</a></div>
   </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} automajorelle · Marrakech</span><span>Informations commerciales à confirmer avec l’équipe avant votre visite.</span></div></footer>;
 }
 

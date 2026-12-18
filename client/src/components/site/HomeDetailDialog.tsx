@@ -38,10 +38,10 @@ export default function HomeDetailDialog({ detail, onClose }: Props) {
 
           {detail.kind === "vehicle" && <div className="home-detail-fact"><span>MARQUE</span><strong>{detail.maker}</strong></div>}
           {detail.kind === "brand" && detail.officialUrl && <div className="home-detail-fact"><span>SITE CONSULTÉ</span><strong>{detail.officialRegion === "Maroc" ? "Site officiel au Maroc" : "Site officiel international"}</strong></div>}
-          {detail.kind === "showroom" && <a className="home-detail-address" href={contact.mapsDirectionsUrl} target="_blank" rel="noreferrer"><MapPin size={16} /> <span>{contact.address}</span><ExternalLink size={13} /></a>}
+          {detail.kind === "showroom" && <a className="home-detail-address" href={contact.mapsDirectionsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={16} /> <span>{contact.address}</span><ExternalLink size={13} /></a>}
 
           <div className="home-detail-actions">
-            {detail.kind === "video" ? <a className="button button-outline" href={`tel:${contact.phoneRaw}`}>Préparer une visite</a> : detail.kind === "brand" ? detail.officialUrl ? <a className="button button-red" href={detail.officialUrl} target="_blank" rel="noreferrer">Site officiel <ExternalLink size={15} /></a> : null : detail.kind === "vehicle" && detail.officialUrl ? <a className="button button-outline" href={detail.officialUrl} target="_blank" rel="noreferrer">Site officiel {detail.maker} <ExternalLink size={14} /></a> : <a className="button button-outline" href={`tel:${contact.phoneRaw}`}>Appeler le showroom</a>}
+            {detail.kind === "video" ? <a className="button button-outline" href={`tel:${contact.phoneRaw}`}>Préparer une visite</a> : detail.kind === "brand" ? detail.officialUrl ? <a className="button button-red" href={detail.officialUrl} target="_blank" rel="noopener noreferrer">Site officiel <ExternalLink size={15} /></a> : null : detail.kind === "vehicle" && detail.officialUrl ? <a className="button button-outline" href={detail.officialUrl} target="_blank" rel="noopener noreferrer">Site officiel {detail.maker} <ExternalLink size={14} /></a> : <a className="button button-outline" href={`tel:${contact.phoneRaw}`}>Appeler le showroom</a>}
             {detail.kind === "brand"
               ? <Link className="button button-dark" href="/vehicules">Catalogue automajorelle <ArrowRight size={15} /></Link>
               : <WhatsAppLink className="button button-dark" message={whatsappMessage}>Écrire à l’équipe <ArrowRight size={15} /></WhatsAppLink>}

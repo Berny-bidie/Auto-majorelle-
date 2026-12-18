@@ -67,6 +67,19 @@ export const SOURCE_MEDIA = {
   rangeInterior: "/assets/showroom/interior-range-rover-red.jpg",
 } as const;
 
+export const DRIVE_SHOWROOM_MEDIA = {
+  exteriorDetail: "/assets/showroom-drive/optimized/01_IMG_2803.webp",
+  premiumInterior: "/assets/showroom-drive/optimized/02_IMG_2806.webp",
+  rearShowroom: "/assets/showroom-drive/optimized/06_IMG_2834.webp",
+  dashboardDetail: "/assets/showroom-drive/optimized/08_IMG_2861.webp",
+  sedanShowroom: "/assets/showroom-drive/optimized/11_IMG_2885.webp",
+  suvFront: "/assets/showroom-drive/optimized/14_IMG_2907.webp",
+  suvRear: "/assets/showroom-drive/optimized/20_IMG_2936.webp",
+  sedanRear: "/assets/showroom-drive/optimized/24_IMG_2959.webp",
+  whiteVehicleRear: "/assets/showroom-drive/optimized/27_IMG_2986.webp",
+  motorcycleShowroom: "/assets/showroom-drive/optimized/28_IMG_2988.webp",
+} as const;
+
 export const SOURCE_PARTNERS = [
   { name: "Bank Al Yousr", logo: "/assets/partners/bank-al-yousr.jpg" },
   { name: "SOFAC", logo: "/assets/partners/sofac.jpg" },
