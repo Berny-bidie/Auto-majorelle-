@@ -848,6 +848,14 @@ html[dir="rtl"] .blog-draft-notice, html[dir="rtl"] .blog-article-warning { bord
 .editorial-photo span { position: absolute; z-index: 1; right: 17px; bottom: 15px; left: 17px; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .editorial-photo:hover img { transform: scale(1.045); filter: saturate(1.08); }
 .editorial-photo:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 3px; }
+.showroom-gallery-section { overflow: hidden; }
+.showroom-gallery-carousel { margin-top: 28px; }
+.showroom-gallery-card { position: relative; height: clamp(230px, 28vw, 330px); overflow: hidden; padding: 0; border: 0; background: #202023; color: #fff; text-align: left; cursor: pointer; }
+.showroom-gallery-card img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .55s ease, filter .35s ease; }
+.showroom-gallery-card::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9,9,10,.72), transparent 55%); content: ""; pointer-events: none; }
+.showroom-gallery-card span { position: absolute; z-index: 1; right: 17px; bottom: 15px; left: 17px; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.showroom-gallery-card:hover img { transform: scale(1.045); filter: saturate(1.08); }
+.showroom-gallery-card:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 3px; }
 
 .section-surface:has(.empty-inventory) { padding-block: 78px; background: #eeece8; }
 .empty-inventory { min-height: 330px; grid-template-columns: 1fr .86fr; place-items: stretch; padding: 0; overflow: hidden; border: 0; background: #19191b; color: white; text-align: left; }

@@ -4,6 +4,10 @@ export const translations: Record<Locale, Record<string, string>> = {
   "fr": {
   },
   "en": {
+    "Galerie complète des véhicules présentés au showroom": "Complete gallery of vehicles presented in the showroom",
+    "GALERIE DU SHOWROOM": "SHOWROOM GALLERY",
+    "Toutes les images de notre sélection.": "All the images from our selection.",
+    "Retrouvez les visuels transmis depuis le showroom automajorelle et ouvrez chaque photo pour la regarder en grand.": "Explore the visuals shared from the automajorelle showroom and open each photo to view it full size.",
     "Une sélection présentée au showroom": "A selection presented in the showroom",
     "Découvrez les véhicules présentés sur place à Sidi Ghanem, après confirmation de votre passage.": "Discover the vehicles presented at Sidi Ghanem after confirming your visit.",
     "SUV présenté dans le showroom automajorelle à Marrakech": "SUV presented in the automajorelle showroom in Marrakech",
@@ -1073,6 +1077,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "Visiter le showroom": "Visit the showroom",
   },
   "ar": {
+    "Galerie complète des véhicules présentés au showroom": "المعرض الكامل للسيارات المعروضة في صالة العرض",
+    "GALERIE DU SHOWROOM": "معرض صالة العرض",
+    "Toutes les images de notre sélection.": "جميع صور مجموعتنا المختارة.",
+    "Retrouvez les visuels transmis depuis le showroom automajorelle et ouvrez chaque photo pour la regarder en grand.": "اكتشف الصور المرسلة من صالة automajorelle وافتح كل صورة لمشاهدتها بحجم كبير.",
     "Une sélection présentée au showroom": "مجموعة مختارة معروضة في صالة العرض",
     "Découvrez les véhicules présentés sur place à Sidi Ghanem, après confirmation de votre passage.": "اكتشف السيارات المعروضة في سيدي غانم بعد تأكيد زيارتك.",
     "SUV présenté dans le showroom automajorelle à Marrakech": "سيارة SUV معروضة في صالة automajorelle بمراكش",

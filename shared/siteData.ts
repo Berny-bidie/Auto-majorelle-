@@ -80,6 +80,16 @@ export const DRIVE_SHOWROOM_MEDIA = {
   motorcycleShowroom: "/assets/showroom-drive/optimized/28_IMG_2988.webp",
 } as const;
 
+export const DRIVE_SHOWROOM_GALLERY = Array.from({ length: 29 }, (_, index) => {
+  const number = String(index + 1).padStart(2, "0");
+  const sourceNames = ["IMG_2803", "IMG_2806", "IMG_2808", "IMG_2809", "IMG_2814", "IMG_2834", "IMG_2836", "IMG_2861", "IMG_2868", "IMG_2875", "IMG_2885", "IMG_2886", "IMG_2903", "IMG_2907", "IMG_2914", "IMG_2920", "IMG_2928", "IMG_2932", "IMG_2933", "IMG_2936", "IMG_2944", "IMG_2951", "IMG_2954", "IMG_2959", "IMG_2972_(1)", "IMG_2972", "IMG_2986", "IMG_2988", "IMG_2995"] as const;
+  return {
+    image: `/assets/showroom-drive/optimized/${number}_${sourceNames[index]}.webp`,
+    alt: `Photo ${index + 1} — véhicule présenté au showroom automajorelle à Marrakech`,
+    label: `Photo ${String(index + 1).padStart(2, "0")}`,
+  };
+});
+
 export const SOURCE_PARTNERS = [
   { name: "Bank Al Yousr", logo: "/assets/partners/bank-al-yousr.jpg" },
   { name: "SOFAC", logo: "/assets/partners/sofac.jpg" },
