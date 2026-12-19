@@ -5,6 +5,7 @@ import PageMeta from "@/components/site/PageMeta";
 import { Notice, PageIntro, Reveal } from "@/components/site/Shared";
 import { trpc } from "@/lib/trpc";
 import { getFinancingPartnerCards } from "@/lib/financingPartners";
+import { DRIVE_SHOWROOM_MEDIA } from "@shared/siteData";
 
 function formatDh(value: number) {
   return `${Math.round(value).toLocaleString("fr-MA")} DH`;
@@ -100,7 +101,7 @@ export default function FinancePage() {
 
   return <>
     <PageMeta title="Financement automobile à Marrakech — Auto Majorelle" description="Préparez votre projet de financement automobile à Marrakech avec des informations distinctes entre simulation indicative, conditions confirmées et demande d’étude." />
-    <PageIntro eyebrow="FINANCEMENT AUTO" title="Préparer votre projet, sans promesse floue." intro="Décrivez votre projet à l’équipe Auto Majorelle. Les taux, durées, frais et conditions d’acceptation ne sont affichés comme confirmés qu’après validation par l’organisme concerné." image="/assets/showroom/interior-porsche-macan.jpg" imagePosition="center 55%" />
+    <PageIntro eyebrow="FINANCEMENT AUTO" title="Préparer votre projet, sans promesse floue." intro="Décrivez votre projet à l’équipe Auto Majorelle. Les taux, durées, frais et conditions d’acceptation ne sont affichés comme confirmés qu’après validation par l’organisme concerné." image={DRIVE_SHOWROOM_MEDIA.brownLeatherInterior} imagePosition="center 55%" />
 
     <section className="page-content finance-page"><div className="container">
       <div className="finance-intro-grid">

@@ -76,6 +76,9 @@ export const DRIVE_SHOWROOM_MEDIA = {
   suvFront: "/assets/showroom-drive/optimized/14_IMG_2907.webp",
   suvRear: "/assets/showroom-drive/optimized/20_IMG_2936.webp",
   sedanRear: "/assets/showroom-drive/optimized/24_IMG_2959.webp",
+  consoleDetail: "/assets/showroom-drive/optimized/05_IMG_2814.webp",
+  brownLeatherInterior: "/assets/showroom-drive/optimized/17_IMG_2928.webp",
+  rearSeat: "/assets/showroom-drive/optimized/13_IMG_2903.webp",
   whiteVehicleRear: "/assets/showroom-drive/optimized/27_IMG_2986.webp",
   motorcycleShowroom: "/assets/showroom-drive/optimized/28_IMG_2988.webp",
 } as const;
