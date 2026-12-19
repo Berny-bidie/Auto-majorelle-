@@ -38,9 +38,9 @@ const whyCards = [
 ];
 
 const marrakechEditorial = [
-  { image: DRIVE_SHOWROOM_MEDIA.suvRear, alt: "SUV présenté dans le showroom automajorelle à Marrakech", label: "La sélection" },
-  { image: DRIVE_SHOWROOM_MEDIA.dashboardDetail, alt: "Détail intérieur d’un véhicule présenté chez automajorelle", label: "Les détails" },
-  { image: DRIVE_SHOWROOM_MEDIA.whiteVehicleRear, alt: "Véhicule blanc présenté au showroom automajorelle", label: "Sur place" },
+  { image: SOURCE_MEDIA.facade, alt: "Façade du showroom Auto Majorelle à Marrakech", label: "Le showroom" },
+  { image: SOURCE_MEDIA.showroomInterior, alt: "Intérieur du showroom Auto Majorelle", label: "Sur place" },
+  { image: SOURCE_MEDIA.showroomRear, alt: "Véhicule présenté chez Auto Majorelle", label: "Sélection" },
 ];
 
 export default function Home() {
